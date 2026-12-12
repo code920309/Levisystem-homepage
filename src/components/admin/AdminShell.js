@@ -1,6 +1,13 @@
 "use client";
 /* 관리자(CMS) 화면 (원본: kkk/js/admin.js)
-   원본처럼 상태({ role, section, mobile, caseEdit, inquiryOpen })에 따라 화면을 다시 그립니다.
+   원본처럼 상태({ role, section, mobile, caseEdit })에 따라 화면을 다시 그립니다.
+   관리자 화면은 /admin 주소 하나이고, 메뉴별 화면은 section 상태로 고릅니다(주소가 따로 없음).
+
+   끊어 둔 화면 (views.js 에 화면 코드는 남겨 두었고, 여기서만 열리지 않게 막습니다)
+   - 상담신청 관리, 상담신청 관리:detail  메뉴에서 뺐습니다 (상담은 ERP 에서 처리할 예정, ERP 미구현)
+   - 계정·권한 관리                      메뉴에서 뺐습니다
+   다시 쓰려면 DISCONNECTED 에서 빼고 navItems 에 메뉴를 되돌리면 됩니다.
+   (상담 상세를 다시 쓰면 예전의 inquiryOpen 상태와 open-inquiry / close-inquiry 클릭 처리도 되살려야 합니다)
    views.js 안의 버튼은 data-go / data-act 속성만 갖고 있으므로,
    원본과 같이 바깥(#admin-root) 한 곳에서 클릭을 받아 속성을 보고 처리합니다. */
 import { useState } from "react";
@@ -15,30 +22,27 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquare,
   MoreHorizontal,
   PanelTop,
   Plus,
   Settings,
-  Users,
 } from "@/components/icons";
 
 const roles = ["최고관리자", "관리자", "사례 작성자", "문의 담당자"];
-const superOnly = ["계정·권한 관리", "사이트 설정", "활동 기록"];
+const superOnly = ["사이트 설정", "활동 기록"];
 const navItems = [
   ["대시보드", LayoutDashboard],
   ["시공사례 관리", FileText],
-  ["상담신청 관리", MessageSquare],
   ["일반 콘텐츠", PanelTop],
-  ["계정·권한 관리", Users],
   ["사이트 설정", Settings],
   ["활동 기록", Activity],
 ];
+/* 관리자 화면 안에서 열지 않는 화면 (data-section / data-go 로 불려도 무시) */
+const DISCONNECTED = ["상담신청 관리", "상담신청 관리:detail", "계정·권한 관리"];
 
 function desc(section) {
   if (section === "대시보드") return "사이트 운영 현황을 한눈에 확인하세요.";
   if (section === "시공사례 관리") return "시공사례를 작성하고 공개 상태를 관리합니다.";
-  if (section === "상담신청 관리") return "고객 상담 문의를 확인하고 담당 업무를 관리합니다.";
   return `${section}를 관리합니다.`;
 }
 
@@ -47,15 +51,14 @@ export default function AdminShell() {
   const [section, setSection] = useState("대시보드");
   const [mobile, setMobile] = useState(false);
   const [caseEdit, setCaseEdit] = useState(false);
-  const [inquiryOpen, setInquiryOpen] = useState(false);
 
   const visible = navItems.filter(([name]) => !superOnly.includes(name) || role === "최고관리자");
 
   function go(next) {
+    if (DISCONNECTED.includes(next)) return;
     setSection(next);
     setMobile(false);
     setCaseEdit(false); /* 메뉴를 옮기면 하위 화면 상태는 처음으로 */
-    setInquiryOpen(false);
     window.scrollTo(0, 0);
   }
 
@@ -74,14 +77,12 @@ export default function AdminShell() {
     if (t.closest("[data-toggle-menu]")) return setMobile(m => !m);
     if (t.closest('[data-act="toggle-edit"]')) return setCaseEdit(v => !v);
     if (t.closest('[data-act="edit"]')) return setCaseEdit(true);
-    if (t.closest('[data-act="close-inquiry"]')) return setInquiryOpen(false);
-    /* 문의 목록의 행을 누르면 상세 (체크박스 클릭도 원본처럼 상세로 이동) */
-    if (t.closest('[data-act="open-inquiry"]')) return setInquiryOpen(true);
   }
 
-  let content = adminViews[section] ?? adminViews["활동 기록"];
-  if (section === "시공사례 관리" && caseEdit) content = adminViews["시공사례 관리:edit"];
-  if (section === "상담신청 관리" && inquiryOpen) content = adminViews["상담신청 관리:detail"];
+  /* 끊어 둔 화면은 어떤 경로로도 그리지 않습니다 (go 에서 막지만 한 번 더) */
+  const shown = DISCONNECTED.includes(section) ? "대시보드" : section;
+  let content = adminViews[shown] ?? adminViews["활동 기록"];
+  if (shown === "시공사례 관리" && caseEdit) content = adminViews["시공사례 관리:edit"];
 
   return (
     <div id="admin-root" onClick={handleClick}>
@@ -106,12 +107,11 @@ export default function AdminShell() {
             <button
               key={name}
               type="button"
-              className={`side-link ${section === name ? "active" : ""}`}
+              className={`side-link ${shown === name ? "active" : ""}`}
               data-section={name}
             >
               <Icon size={17} />
               {name}
-              {name === "상담신청 관리" && <i className="side-count">•</i>}
             </button>
           ))}
           <div className="sidebar-bottom">
@@ -135,7 +135,7 @@ export default function AdminShell() {
               <Menu size={24} />
             </button>
             <div className="admin-breadcrumb">
-              관리자 / <b>{section}</b>
+              관리자 / <b>{shown}</b>
             </div>
             <div className="admin-top-actions">
               <button type="button" className="preview-link">
@@ -159,10 +159,10 @@ export default function AdminShell() {
             <div className="admin-page-heading">
               <div>
                 <span className="admin-label">LEVI SYSTEM CMS　/　2026.[접수일 입력]</span>
-                <h1>{section}</h1>
-                <p>{desc(section)}</p>
+                <h1>{shown}</h1>
+                <p>{desc(shown)}</p>
               </div>
-              {section === "대시보드" && (
+              {shown === "대시보드" && (
                 <button type="button" className="btn primary">
                   <Plus size={16} /> 새 콘텐츠 등록
                 </button>

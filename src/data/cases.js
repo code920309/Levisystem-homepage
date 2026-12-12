@@ -14,6 +14,7 @@
    - 본문 안의 "확인 필요", "[ … ]" 표시는 원본에서 아직 자료를 받지 못한 자리입니다. */
 
 import { filterItems } from "@/lib/filters";
+import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const categories = ["전체", "반도체·패키징", "디스플레이", "PCB·FPCB", "전자부품"];
 
@@ -743,4 +744,23 @@ export async function getCase(id) {
 /** 분류 칩 목록 */
 export async function getCaseCategories() {
   return [...categories];
+}
+
+/* 만들기·고치기·지우기 (규칙: src/lib/store.js) */
+const REQUIRED = ["cat", "title"];
+
+/** 시공사례 만들기. data = 위 "필드" 모양. 목록이 최신순이라 기본으로 맨 앞에 넣습니다
+    (options.at 으로 자리 지정 가능). 반환: 만든 사례. id 가 맞지 않거나 겹치면, 필수 칸이 비면 DataError */
+export async function createCase(data, options = {}) {
+  return createItem(cases, data, { required: REQUIRED, at: options.at ?? 0 });
+}
+
+/** 시공사례 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 사례, 없으면 null */
+export async function updateCase(id, patch) {
+  return updateItem(cases, id, patch, { required: REQUIRED });
+}
+
+/** 시공사례 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deleteCase(id) {
+  return deleteItem(cases, id);
 }

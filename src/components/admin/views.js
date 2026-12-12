@@ -1,6 +1,8 @@
 /* 관리자(CMS) 메뉴별 화면 (원본: kkk/js/admin-views.js 의 HTML 문자열을 JSX 로 바꿈)
    버튼의 data-go / data-act 속성은 AdminShell.js 가 바깥에서 클릭을 받아 처리하는 표시입니다.
-   ":edit", ":detail" 은 시공사례 등록 화면, 상담 상세 화면입니다. */
+   ":edit", ":detail" 은 시공사례 등록 화면, 상담 상세 화면입니다.
+   "상담신청 관리"·"상담신청 관리:detail"·"계정·권한 관리" 화면은 지금 쓰지 않습니다(AdminShell 의 DISCONNECTED).
+   나중에 다시 쓸 수 있게 지우지 않고 남겨 두었습니다. 상담신청은 앞으로 ERP 에서 처리할 예정입니다(ERP 미구현). */
 
 const adminViews = {
   대시보드: (
@@ -103,24 +105,6 @@ const adminViews = {
               <h2>최근 상담신청</h2>
               <p>확인이 필요한 문의를 먼저 처리하세요.</p>
             </div>
-            <button className="link-button" data-go="상담신청 관리">
-              전체보기
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-arrow-right"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-            </button>
           </div>
           <div className="table-wrap">
             <table className="admin-table">

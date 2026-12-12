@@ -16,6 +16,7 @@
 import Link from "next/link";
 
 import { filterItems } from "@/lib/filters";
+import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const categories = ["전체", "기초 원리", "플라즈마 방식", "신뢰성", "자료 다운로드"];
 
@@ -1333,4 +1334,23 @@ export async function getTechArticle(id) {
 /** 분류 칩 목록 */
 export async function getTechCategories() {
   return [...categories];
+}
+
+/* 만들기·고치기·지우기 (규칙: src/lib/store.js) */
+const REQUIRED = ["cat", "title"];
+
+/** 기술 글 만들기. data = 위 "필드" 모양. options.at = 넣을 자리(없으면 목록 끝). 반환: 만든 글
+    id 가 규칙에 맞지 않거나 겹치면, 필수 칸이 비면 DataError */
+export async function createTechArticle(data, options = {}) {
+  return createItem(articles, data, { required: REQUIRED, at: options.at });
+}
+
+/** 기술 글 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 글, 없으면 null */
+export async function updateTechArticle(id, patch) {
+  return updateItem(articles, id, patch, { required: REQUIRED });
+}
+
+/** 기술 글 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deleteTechArticle(id) {
+  return deleteItem(articles, id);
 }

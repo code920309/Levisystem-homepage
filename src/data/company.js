@@ -7,6 +7,8 @@
 
    값 규칙: 반드시 있어야 하는 항목인데 자료가 없으면 "[확인 필요]" 문자열을 넣습니다. 임의로 만들어 넣지 않습니다. */
 
+import { DataError, createItem, updateItem, deleteItem } from "@/lib/store";
+
 const company = {
   name: "(주)리바이시스템",
   nameEn: "LEVI SYSTEM Co., Ltd.",
@@ -615,4 +617,117 @@ export async function getAboutSections() {
 /** 회사소개 글 하나. 없으면 null */
 export async function getAboutSection(id) {
   return sections.find(s => s.id === id) ?? null;
+}
+
+/* ───────── 만들기·고치기·지우기 (규칙: src/lib/store.js) ─────────
+   주의: 회사소개의 "연혁"·"고객사" 글은 본문과 요약을 파일을 읽을 때 한 번만 만듭니다.
+   아래 함수로 연혁·고객사를 바꾸면 홈 화면에는 반영되지만, 그 두 글의 본문·요약은 바뀌지 않습니다. */
+
+function text(v) {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+/* 회사 정보 — 하나뿐이라 고치기만 있습니다 */
+
+/** 회사 정보 고치기. patch 에 보낸 필드만 바뀝니다. 없는 필드 이름이 오면 DataError. 반환: 고친 회사 정보 */
+export async function updateCompany(patch = {}) {
+  for (const key of Object.keys(patch)) {
+    if (!(key in company)) throw new DataError("VALIDATION_FAILED", `회사 정보에 ${key} 칸은 없습니다.`);
+  }
+  Object.assign(company, patch);
+  return { ...company };
+}
+
+/* 고객사 — 이름 배열이라 이름으로 찾습니다. 배열 순서 = 화면 순서(홈에는 앞 15곳) */
+
+function checkCustomerName(name, except) {
+  if (!text(name)) throw new DataError("VALIDATION_FAILED", "고객사 이름을 입력해 주세요.");
+  if (customers.some(c => c === text(name) && c !== except)) {
+    throw new DataError("CONFLICT", `"${text(name)}" 은 이미 있는 고객사입니다.`);
+  }
+}
+
+/** 고객사 추가. options.at = 넣을 자리(없으면 끝). 이름이 비었거나 겹치면 DataError. 반환: 고객사 목록 */
+export async function createCustomer(name, options = {}) {
+  checkCustomerName(name);
+  const at = Number.isInteger(options.at)
+    ? Math.min(Math.max(options.at, 0), customers.length)
+    : customers.length;
+  customers.splice(at, 0, text(name));
+  return [...customers];
+}
+
+/** 고객사 이름 바꾸기. 반환: 고객사 목록, 없는 이름이면 null */
+export async function updateCustomer(name, newName) {
+  const i = customers.indexOf(name);
+  if (i === -1) return null;
+  checkCustomerName(newName, name);
+  customers[i] = text(newName);
+  return [...customers];
+}
+
+/** 고객사 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deleteCustomer(name) {
+  const i = customers.indexOf(name);
+  if (i === -1) return false;
+  customers.splice(i, 1);
+  return true;
+}
+
+/* 연혁 — [연도, 내용] 배열이라 순번(index, getHistory() 결과의 순서)으로 찾습니다.
+   최신순을 지키도록 연도에 맞는 자리에 넣습니다(같은 해는 새 항목이 위). */
+
+function checkHistory(year, content) {
+  if (!/^\d{4}$/.test(text(year))) throw new DataError("VALIDATION_FAILED", "연도는 네 자리 숫자로 입력해 주세요.");
+  if (!text(content)) throw new DataError("VALIDATION_FAILED", "연혁 내용을 입력해 주세요.");
+}
+
+function insertHistory(entry) {
+  const i = history.findIndex(([y]) => y <= entry[0]);
+  history.splice(i === -1 ? history.length : i, 0, entry);
+}
+
+/** 연혁 추가. { year: "2024", text: "…" }. 반환: 연혁 목록([연도, 내용] 배열) */
+export async function createHistory({ year, text: content } = {}) {
+  checkHistory(year, content);
+  insertHistory([text(year), text(content)]);
+  return history.map(h => [...h]);
+}
+
+/** 연혁 고치기. patch = { year?, text? }. 연도가 바뀌면 자리도 옮깁니다. 반환: 연혁 목록, 없는 순번이면 null */
+export async function updateHistory(index, patch = {}) {
+  const old = history[index];
+  if (!old) return null;
+  const year = patch.year ?? old[0];
+  const content = patch.text ?? old[1];
+  checkHistory(year, content);
+  history.splice(index, 1);
+  if (text(year) === old[0]) history.splice(index, 0, [old[0], text(content)]);
+  else insertHistory([text(year), text(content)]);
+  return history.map(h => [...h]);
+}
+
+/** 연혁 지우기. 반환: 지웠으면 true, 없는 순번이면 false */
+export async function deleteHistory(index) {
+  if (!history[index]) return false;
+  history.splice(index, 1);
+  return true;
+}
+
+/* 회사소개 글 */
+const ABOUT_REQUIRED = ["cat", "title"];
+
+/** 회사소개 글 만들기. data = 위 sections 필드 모양. options.at = 넣을 자리(없으면 끝). 반환: 만든 글 */
+export async function createAboutSection(data, options = {}) {
+  return createItem(sections, data, { required: ABOUT_REQUIRED, at: options.at });
+}
+
+/** 회사소개 글 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 글, 없으면 null */
+export async function updateAboutSection(id, patch) {
+  return updateItem(sections, id, patch, { required: ABOUT_REQUIRED });
+}
+
+/** 회사소개 글 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deleteAboutSection(id) {
+  return deleteItem(sections, id);
 }

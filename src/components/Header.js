@@ -7,14 +7,15 @@
      'mobile'      햄버거 메뉴
    값이 하나뿐이라 드롭다운·모바일 메뉴는 항상 하나만 열립니다.
    바깥 클릭과 Esc 는 메뉴가 열려 있을 때만 document 에 리스너를 붙였다가 닫히면 뗍니다.
-   회사 정보(company)와 메뉴(nav)는 서버 쪽 SiteFrame 이 src/data/ 함수로 읽어서 넘겨 줍니다. */
+   메뉴(nav)는 서버 쪽 SiteFrame 이 src/data/navigation.js 로 읽어서 넘겨 줍니다.
+   전화번호는 헤더(데스크톱·모바일)에 두지 않고 푸터에만 둡니다. */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { setLang, useLang } from "@/lib/lang";
 import { ArrowRight, ChevronDown, Globe2, Menu, X } from "./icons";
 
-export default function Header({ company, nav }) {
+export default function Header({ nav }) {
   const { primary: primaryNav, secondary: secondaryNav } = nav;
   const [openMenu, setOpenMenu] = useState(null);
   const headerRef = useRef(null);
@@ -106,7 +107,6 @@ export default function Header({ company, nav }) {
             ))}
           </nav>
           <span className="lv-divider" aria-hidden="true" />
-          <span className="lv-tel">{company.tel}</span>
           <button
             className="lv-lang"
             type="button"
@@ -139,7 +139,6 @@ export default function Header({ company, nav }) {
               {en ? n.en : n.label}
             </Link>
           ))}
-          <a href={`tel:${company.tel}`}>{company.tel}</a>
           <Link href="/request" className="lv-btn lv-btn--dark" onClick={close}>
             견적·상담 신청
             <ArrowRight size={16} />

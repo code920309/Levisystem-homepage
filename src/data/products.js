@@ -20,6 +20,7 @@
 import Link from "next/link";
 
 import { filterItems } from "@/lib/filters";
+import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 /* 분류 칩 순서 (첫 항목 "전체") */
 const categories = ["전체", "플라즈마 시스템", "바이오 시스템", "생산자동화 시스템"];
@@ -1516,3 +1517,22 @@ export async function getProductCategories() {
 // export async function getProductFacets() {
 //   return structuredClone(facetGroups);
 // }
+
+/* 만들기·고치기·지우기 (규칙: src/lib/store.js) */
+const REQUIRED = ["cat", "title"];
+
+/** 제품 만들기. data = 위 "필드" 모양. options.at = 넣을 자리(없으면 목록 끝). 반환: 만든 제품
+    id 가 규칙에 맞지 않거나 겹치면, 필수 칸이 비면 DataError */
+export async function createProduct(data, options = {}) {
+  return createItem(products, data, { required: REQUIRED, at: options.at });
+}
+
+/** 제품 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 제품, 없으면 null */
+export async function updateProduct(id, patch) {
+  return updateItem(products, id, patch, { required: REQUIRED });
+}
+
+/** 제품 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deleteProduct(id) {
+  return deleteItem(products, id);
+}

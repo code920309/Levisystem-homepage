@@ -5332,7 +5332,23 @@ select:focus-visible {
   color: var(--accent-dark)
 }
 
-/* ---------- Header ---------- */
+/* ---------- Header ----------
+   로고·헤더 높이는 아래 두 변수로만 정합니다.
+   --lv-logo-h  로고 <img> 높이(width 는 auto). levi-logo.png 는 위아래 투명 여백이 있어
+                눈에 보이는 로고는 이 값의 약 66% 입니다 (42px → 약 28px, 메뉴 글자 16px 의 약 1.7배).
+   --lv-header-h 헤더 줄 높이. 드롭다운 위치·본문 스크롤 여백도 이 값을 따릅니다. */
+:root {
+  --lv-logo-h: 42px;
+  --lv-header-h: 88px
+}
+
+@media (max-width:980px) {
+  :root {
+    --lv-logo-h: 34px;
+    --lv-header-h: 72px
+  }
+}
+
 .lv-header {
   position: sticky;
   top: 0;
@@ -5346,14 +5362,21 @@ select:focus-visible {
   width: min(1320px, 100%);
   margin: 0 auto;
   padding: 0 32px;
-  height: 76px;
+  height: var(--lv-header-h);
   display: flex;
   align-items: center;
   gap: 40px
 }
 
+.lv-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0
+}
+
 .lv-logo img {
-  height: 30px;
+  display: block;
+  height: var(--lv-logo-h);
   width: auto
 }
 
@@ -5395,7 +5418,7 @@ select:focus-visible {
 .lv-drop {
   display: none;
   position: absolute;
-  top: 72px;
+  top: calc(100% - 4px);
   left: -16px;
   min-width: 200px;
   background: #fff;
@@ -5451,12 +5474,6 @@ select:focus-visible {
   background: #D3CDC1
 }
 
-.lv-tel {
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--body)
-}
-
 .lv-lang {
   display: flex;
   align-items: center;
@@ -5494,7 +5511,6 @@ select:focus-visible {
 @media (max-width:1180px) {
 
   .lv-subnav,
-  .lv-tel,
   .lv-header .lv-divider {
     display: none
   }
@@ -6158,7 +6174,7 @@ select:focus-visible {
   border: 1px solid #E3DED4;
   border-radius: 24px;
   padding: clamp(24px, 4vw, 56px);
-  scroll-margin-top: 96px
+  scroll-margin-top: calc(var(--lv-header-h) + 20px)
 }
 
 .lv-crumb {
@@ -6184,6 +6200,157 @@ select:focus-visible {
 
   .lv-blog {
     gap: 24px
+  }
+}
+
+/* ---------- Card list (주요제품·시공사례·최신기술 목록 페이지의 오른쪽 본문: components/list/CardList) ----------
+   "전 제품 한눈에 비교" 글의 카드(.lv-pane)와 같은 모양. 3열 → 980px 이하 2열 → 760px 이하 1열. 사진 16:10
+   분류·건수·핵심 수치는 한글이 섞여서 --mono(영문 전용 글꼴) 대신 본문 글꼴을 씁니다 */
+.lv-cardlist {
+  display: flex;
+  flex-direction: column;
+  gap: 20px
+}
+
+.lv-cardlist-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line)
+}
+
+.lv-cardlist-head h2 {
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  color: var(--ink)
+}
+
+.lv-cardlist-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted)
+}
+
+.lv-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px
+}
+
+.lv-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--body);
+  transition: border-color .15s
+}
+
+.lv-card:hover {
+  border-color: #D3CDC1
+}
+
+.lv-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px
+}
+
+.lv-card-img {
+  display: block;
+  aspect-ratio: 16/10;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden
+}
+
+.lv-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .3s
+}
+
+.lv-card:hover .lv-card-img img {
+  transform: scale(1.02)
+}
+
+.lv-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 4px 4px
+}
+
+.lv-card-cat {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted)
+}
+
+.lv-card-title {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 650;
+  color: var(--ink);
+  letter-spacing: -.01em
+}
+
+/* 한 줄 요약: 데이터의 lead 는 문단이라 두 줄에서 자릅니다 */
+.lv-card-sum {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--body);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden
+}
+
+/* 핵심 수치·결과: 카드 맨 아래에 붙여 줄을 맞춥니다 */
+.lv-card-key {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent)
+}
+
+.lv-cardlist-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 72px 24px;
+  border-radius: 16px;
+  background: var(--bg);
+  text-align: center;
+  font-size: 15px;
+  color: var(--body)
+}
+
+@media (max-width:980px) {
+  .lv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+@media (max-width:760px) {
+  .lv-cards {
+    grid-template-columns: 1fr
   }
 }
 

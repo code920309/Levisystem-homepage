@@ -39,6 +39,16 @@ export function readQuery(params) {
   return query;
 }
 
+/** 페이지의 searchParams 객체({ cat: "…" } 또는 값이 배열) → 조건 객체. 서버 컴포넌트용 */
+export function readSearchParams(searchParams = {}) {
+  return readQuery({
+    get: key => {
+      const v = searchParams[key];
+      return Array.isArray(v) ? v[0] : v;
+    },
+  });
+}
+
 /** 조건 객체 → "cat=…&gas=…" (빈 값·"전체" 는 빼서 주소를 짧게) */
 export function toQueryString(query) {
   const params = new URLSearchParams();

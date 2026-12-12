@@ -16,6 +16,7 @@
 import Link from "next/link";
 
 import { filterItems } from "@/lib/filters";
+import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const tags = ["전체", "블로그", "언론보도", "영상"];
 
@@ -623,4 +624,23 @@ export async function getPost(id) {
 /** 태그 칩 목록 */
 export async function getPostTags() {
   return [...tags];
+}
+
+/* 만들기·고치기·지우기 (규칙: src/lib/store.js) */
+const REQUIRED = ["cat", "title"];
+
+/** 글 만들기. data = 위 "필드" 모양. 목록이 최신순이라 기본으로 맨 앞에 넣습니다
+    (options.at 으로 자리 지정 가능). 반환: 만든 글. id 가 맞지 않거나 겹치면, 필수 칸이 비면 DataError */
+export async function createPost(data, options = {}) {
+  return createItem(posts, data, { required: REQUIRED, at: options.at ?? 0 });
+}
+
+/** 글 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 글, 없으면 null */
+export async function updatePost(id, patch) {
+  return updateItem(posts, id, patch, { required: REQUIRED });
+}
+
+/** 글 지우기. 반환: 지웠으면 true, 없으면 false */
+export async function deletePost(id) {
+  return deleteItem(posts, id);
 }

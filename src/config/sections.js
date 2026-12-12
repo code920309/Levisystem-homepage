@@ -3,7 +3,9 @@
    글·분류 같은 데이터는 src/data/ 에 있고, 여기는 화면 제목·설명·버튼 문구만 둡니다.
    base: 주소 첫 경로 · pageSize: 목록 처음 개수 · nextWord: "이전/다음 ○○" 의 낱말
    emptyText: 조건에 맞는 글이 0건일 때 문구 (없으면 "조건에 맞는 글이 없습니다")
-   sideCta·cta: 왼쪽 아래·본문 아래 상담 안내 (href 없으면 /request) */
+   sideCta·cta: 왼쪽 아래·본문 아래 상담 안내 (href 없으면 /request)
+   card: 목록 페이지(/products 등) 오른쪽 카드에 넣을 필드 이름 (components/BlogLayout)
+     summary 한 줄 요약 · key 핵심 수치·결과 (사진 thumb · 분류 cat · 제목 title 은 공통) */
 
 const sections = {
   products: {
@@ -13,6 +15,7 @@ const sections = {
     crumbs: "주요제품",
     nextWord: "제품",
     emptyText: "조건에 맞는 제품이 없습니다",
+    card: { summary: "lead", key: "sum" },
     desc: "처리 방식과 처리 폭, 가스로 장비를 고르세요. 맞는 장비가 없으면 공정에 맞춰 새로 설계합니다.",
     sideCta: {
       title: "맞는 설비가 없으신가요?",
@@ -32,6 +35,7 @@ const sections = {
     crumbs: "시공사례",
     nextWord: "사례",
     emptyText: "조건에 맞는 사례가 없습니다",
+    card: { summary: "lead", key: "result" },
     pageSize: 6,
     desc: "공개가 가능한 제작·납품 사례입니다. 문제, 해결 방법, 결과 수치 순서로 정리했습니다.",
     sideCta: {
@@ -50,6 +54,7 @@ const sections = {
     eyebrow: "Technology · Data",
     title: "최신기술",
     crumbs: "최신기술",
+    card: { summary: "lead", key: "sum" },
     desc: "플라즈마가 표면을 어떻게 바꾸는지, 그림과 데이터로 차분하게 정리했습니다.",
     sideCta: {
       title: "적용 설비나 공정 조건이 궁금하신가요?",
