@@ -30,10 +30,12 @@ export const resources = {
   },
 };
 
-export function normalizeResourceId(id) {
-  if (typeof id !== "string" || !/^\d+$/.test(id)) return id;
-  const numericId = Number(id);
-  return Number.isSafeInteger(numericId) ? numericId : id;
+export function normalizeResourceId(id, items = []) {
+  if (typeof id === "string" && /^\d+$/.test(id)) {
+    const numericId = Number(id);
+    if (Number.isSafeInteger(numericId)) return numericId;
+  }
+  return items.find(item => item.legacyId === id)?.id ?? id;
 }
 
 const dataSources = {
@@ -41,6 +43,13 @@ const dataSources = {
   projects: { getItems: getCases, getCategories: getCaseCategories },
   technology: { getItems: getTechArticles, getCategories: getTechCategories },
   news: { getItems: getPosts, getCategories: getPostTags },
+};
+
+const resourceIdOffsets = {
+  products: 1000,
+  projects: 2000,
+  technology: 3000,
+  news: 4000,
 };
 
 export async function getResourceData(slug) {
@@ -54,8 +63,9 @@ export async function getResourceData(slug) {
   ]);
   return {
     categories,
-    items: items.map(item => ({
-      id: item.id,
+    items: items.map((item, index) => ({
+      id: resourceIdOffsets[slug] + index + 1,
+      legacyId: item.id,
       title: item.title,
       category: item.cat,
       date: item.date,

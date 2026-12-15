@@ -51,6 +51,23 @@ function parseSavedItems(raw) {
   }
 }
 
+function normalizeSavedItemIds(savedItems, items, slug) {
+  return savedItems.map(saved => {
+    if (Number.isSafeInteger(saved.id)) return saved;
+
+    const baseItem = items.find(item => item.legacyId === saved.id);
+    if (baseItem) return { ...saved, id: baseItem.id };
+
+    const prefix = `${slug}-`;
+    if (typeof saved.id === "string" && saved.id.startsWith(prefix)) {
+      const numericId = Number(saved.id.slice(prefix.length));
+      if (Number.isSafeInteger(numericId)) return { ...saved, id: numericId };
+    }
+
+    return saved;
+  });
+}
+
 function useSavedItems(slug) {
   const subscribe = useCallback(callback => subscribeToSavedItems(slug, callback), [slug]);
   const getSnapshot = useCallback(() => getSavedItemsSnapshot(slug), [slug]);
@@ -68,16 +85,20 @@ export function ContentManager({ resource, categories, items }) {
   const [status, setStatus] = useState("전체 상태");
   const [search, setSearch] = useState("");
   const { items: savedItems, error: storageError } = useSavedItems(resource.slug);
+  const normalizedSavedItems = useMemo(
+    () => normalizeSavedItemIds(savedItems, items, resource.slug),
+    [items, resource.slug, savedItems]
+  );
   const categoryOptions = categories.filter(option => option !== "전체");
 
   const visibleItems = useMemo(() => {
-    const savedById = new Map(savedItems.map(item => [item.id, item]));
+    const savedById = new Map(normalizedSavedItems.map(item => [item.id, item]));
     const baseIds = new Set(items.map(item => item.id));
     return [
       ...items.map(item => ({ ...item, ...savedById.get(item.id) })),
-      ...savedItems.filter(item => !baseIds.has(item.id)),
+      ...normalizedSavedItems.filter(item => !baseIds.has(item.id)),
     ];
-  }, [items, savedItems]);
+  }, [items, normalizedSavedItems]);
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return visibleItems.filter(item => {
@@ -174,11 +195,15 @@ export function ContentManager({ resource, categories, items }) {
   );
 }
 
-export function ContentEditor({ resource, categories, initialItem, editId }) {
+export function ContentEditor({ resource, categories, items, initialItem, editId }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const { items: savedItems, error: storageError } = useSavedItems(resource.slug);
-  const currentItem = savedItems.find(item => item.id === editId) ?? initialItem ?? null;
+  const normalizedSavedItems = useMemo(
+    () => normalizeSavedItemIds(savedItems, items, resource.slug),
+    [items, resource.slug, savedItems]
+  );
+  const currentItem = normalizedSavedItems.find(item => item.id === editId) ?? initialItem ?? null;
   const [form, setForm] = useState(() => ({
     title: initialItem?.title ?? "",
     category: categories.includes(initialItem?.category) ? initialItem.category : "",
@@ -210,7 +235,7 @@ export function ContentEditor({ resource, categories, initialItem, editId }) {
       setMessage("콘텐츠명과 사용자 페이지 분류를 입력해 주세요.");
       return;
     }
-    const nextId = savedItems.reduce(
+    const nextId = normalizedSavedItems.reduce(
       (maxId, saved) => Number.isSafeInteger(saved.id) ? Math.max(maxId, saved.id) : maxId,
       Date.now() - 1
     ) + 1;
@@ -229,7 +254,7 @@ export function ContentEditor({ resource, categories, initialItem, editId }) {
       return;
     }
     try {
-      const existing = savedItems;
+      const existing = normalizedSavedItems;
       writeSavedItems(resource.slug, [...existing.filter(saved => saved.id !== item.id), item]);
       router.push(`/admin/${resource.slug}`);
     } catch (error) {
