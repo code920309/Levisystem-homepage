@@ -6,12 +6,13 @@ export default async function NewProductPage({ searchParams }) {
     getResourceData("products"),
     searchParams,
   ]);
-  const editId = normalizeResourceId(query?.id);
+  const editId = normalizeResourceId(query?.id, items);
   const initialItem = items.find(item => item.id === editId);
   return (
     <ContentEditor
       resource={resources.products}
       categories={categories}
+      items={items}
       initialItem={initialItem}
       editId={editId}
     />
