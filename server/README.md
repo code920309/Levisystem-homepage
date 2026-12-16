@@ -1,6 +1,6 @@
 # Levisystem Server
 
-Java 17 + Spring Boot server for the Levisystem project.
+Java 25 + Spring Boot server for the Levisystem project.
 
 ## Profiles
 

@@ -5179,27 +5179,29 @@ select:focus-visible {
 
 /* ===================== site.css ===================== */
 /* LEVI SYSTEM 공개 사이트 스타일
-   - 바탕: 밝은 베이지 / 밝은 그레이 (고객사 퍼스널 컬러)
-   - 포인트: 로고의 블루 한 가지 + 차콜 버튼
+   - 바탕: 순백(#FFFFFF) + 쿨 슬레이트 그레이 섹션(#F4F7FA) — 정밀 산업·B2B 엔지니어링 톤
+   - 포인트: LEVI SYSTEM 로고 퍼스널 컬러(코발트 블루 #0B5BA7 + 포레스트 그린 #18793E) + 딥 슬레이트(#111827)
    - 글꼴: Pretendard(본문·제목), IBM Plex Mono(수치·라벨) */
 
 .lv-site {
-  --bg: #F6F3ED;
-  --stone: #ECEAE5;
+  --bg: #FFFFFF;
+  --stone: #F4F7FA;
   --card: #FFFFFF;
-  --cta: #F1EADD;
-  --sand: #F3F0EA;
-  --ink: #1F2421;
-  --body: #454B48;
-  --muted: #6B6F69;
-  --line: #DEDAD1;
-  --line2: #E6E2DA;
-  --accent: #1F5E99;
-  --accent-dark: #163F66;
-  --accent-soft: #E4ECF4;
-  --plasma: #7B6CF0;
-  --warn: #B06A1E;
-  --ok: #2E7D4F;
+  --cta: #EEF4FA;
+  --sand: #EFF3F8;
+  --ink: #111827;
+  --body: #334155;
+  --muted: #64748B;
+  --line: #DCE3EC;
+  --line2: #E7EDF4;
+  --accent: #0B5BA7;
+  --accent-dark: #07417A;
+  --accent-soft: #E8F1FA;
+  --brand-green: #18793E;
+  --brand-green-soft: #EAF5EE;
+  --plasma: #5B5BD6;
+  --warn: #B45309;
+  --ok: #18793E;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   background: var(--bg);
@@ -5297,17 +5299,18 @@ select:focus-visible {
 }
 
 .lv-btn--dark:hover {
-  background: #000
+  background: var(--accent)
 }
 
 .lv-btn--line {
-  border-color: #BDB6A8;
+  border-color: #CBD5E1;
   color: var(--ink);
-  background: transparent
+  background: #fff
 }
 
 .lv-btn--line:hover {
-  border-color: var(--ink)
+  border-color: var(--accent);
+  color: var(--accent)
 }
 
 .lv-btn--sm {
@@ -5353,7 +5356,7 @@ select:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(246, 243, 237, .94);
+  background: rgba(255, 255, 255, .94);
   backdrop-filter: saturate(1.2) blur(10px);
   border-bottom: 1px solid var(--line)
 }
@@ -5425,7 +5428,7 @@ select:focus-visible {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 8px;
-  box-shadow: 0 18px 40px rgba(31, 36, 33, .08)
+  box-shadow: 0 18px 40px rgba(15, 23, 42, .08)
 }
 
 /* [Next 이전] 원래 :hover/:focus-within 으로 열던 것을 React 상태(openMenu)가 붙이는 .is-open 으로 엽니다. (components/Header.js) */
@@ -5441,8 +5444,8 @@ select:focus-visible {
 }
 
 .lv-drop a:hover {
-  background: var(--bg);
-  color: var(--ink)
+  background: var(--stone);
+  color: var(--accent)
 }
 
 .lv-header-end {
@@ -5471,7 +5474,7 @@ select:focus-visible {
 .lv-divider {
   width: 1px;
   height: 16px;
-  background: #D3CDC1
+  background: var(--line)
 }
 
 .lv-lang {
@@ -5564,16 +5567,16 @@ select:focus-visible {
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: .06em;
-  color: #5F635D;
+  color: var(--muted);
   text-transform: uppercase
 }
 
 .lv-eyebrow::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--accent)
+  background: linear-gradient(135deg, var(--accent) 0%, var(--brand-green) 100%)
 }
 
 .lv-h2 {
@@ -5604,7 +5607,9 @@ select:focus-visible {
 }
 
 .lv-section--stone {
-  background: var(--stone)
+  background: var(--stone);
+  border-top: 1px solid var(--line2);
+  border-bottom: 1px solid var(--line2)
 }
 
 .lv-section-head {
@@ -5689,7 +5694,7 @@ select:focus-visible {
 .lv-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid #D3CDC1;
+  border-top: 1px solid var(--line);
   margin-top: 56px
 }
 
@@ -5732,16 +5737,18 @@ select:focus-visible {
 
 .lv-biz-card {
   background: #fff;
+  border: 1px solid var(--line2);
   border-radius: 22px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform .25s, box-shadow .25s
+  transition: transform .25s, box-shadow .25s, border-color .25s
 }
 
 .lv-biz-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(31, 36, 33, .08)
+  border-color: #C2D4E8;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, .08)
 }
 
 .lv-biz-card img {
@@ -5796,19 +5803,20 @@ select:focus-visible {
 
 .lv-ind-card {
   background: #fff;
-  border: 1px solid var(--line2);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-height: 210px;
-  transition: transform .25s, box-shadow .25s
+  transition: transform .25s, box-shadow .25s, border-color .25s
 }
 
 .lv-ind-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 36px rgba(31, 36, 33, .07)
+  border-color: #B8CEE6;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, .07)
 }
 
 .lv-ind-card h3 {
@@ -5839,7 +5847,7 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  border-top: 1px solid #D3CDC1;
+  border-top: 1px solid var(--line);
   padding-top: 20px
 }
 
@@ -5875,6 +5883,7 @@ select:focus-visible {
   object-fit: cover;
   border-radius: 20px;
   background: var(--stone);
+  border: 1px solid var(--line2);
   transition: transform .3s
 }
 
@@ -5898,7 +5907,7 @@ select:focus-visible {
 
 .lv-case-card .lv-result {
   font-family: var(--mono);
-  color: var(--accent)
+  color: var(--brand-green)
 }
 
 @media (max-width:980px) {
@@ -5917,14 +5926,14 @@ select:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 1px;
-  background: #D9D3C8;
-  border: 1px solid #D9D3C8;
+  background: var(--line);
+  border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden
 }
 
 .lv-customers>* {
-  background: var(--bg);
+  background: var(--card);
   height: 64px;
   display: flex;
   align-items: center;
@@ -5949,17 +5958,19 @@ select:focus-visible {
 
 .lv-news-card {
   background: #fff;
-  border: 1px solid var(--line2);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 26px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  transition: transform .25s
+  transition: transform .25s, border-color .25s, box-shadow .25s
 }
 
 .lv-news-card:hover {
-  transform: translateY(-3px)
+  transform: translateY(-3px);
+  border-color: #B8CEE6;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, .06)
 }
 
 .lv-news-card h3 {
@@ -5974,8 +5985,12 @@ select:focus-visible {
   color: #fff
 }
 
+.lv-news-card--dark:hover {
+  border-color: var(--ink)
+}
+
 .lv-news-card--dark .lv-cap {
-  color: #C9C3B7
+  color: #94A3B8
 }
 
 @media (max-width:980px) {
@@ -5986,6 +6001,7 @@ select:focus-visible {
 
 .lv-cta-band {
   background: var(--cta);
+  border: 1px solid #D3E1F0;
   border-radius: 28px;
   padding: clamp(32px, 5vw, 64px);
   display: flex;
@@ -6052,18 +6068,24 @@ select:focus-visible {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid #D3CDC1;
+  border: 1px solid var(--line);
   background: #fff;
   color: var(--body);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s
+}
+
+.lv-chip:hover {
+  border-color: #94A3B8;
+  color: var(--ink)
 }
 
 .lv-chip.is-on {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff
 }
 
@@ -6089,16 +6111,16 @@ select:focus-visible {
   padding: 14px;
   border-radius: 14px;
   border: 1px solid transparent;
-  transition: background .15s
+  transition: background .15s, border-color .15s
 }
 
 .lv-post:hover {
-  background: #fff
+  background: var(--stone)
 }
 
 .lv-post.is-on {
-  background: #fff;
-  border-color: var(--line)
+  background: var(--accent-soft);
+  border-color: #C3D8EE
 }
 
 .lv-post img {
@@ -6146,7 +6168,7 @@ select:focus-visible {
 .lv-post-res {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--accent)
+  color: var(--brand-green)
 }
 
 .lv-more {
@@ -6156,6 +6178,7 @@ select:focus-visible {
 
 .lv-side-cta {
   background: var(--cta);
+  border: 1px solid #D3E1F0;
   border-radius: 18px;
   padding: 22px;
   display: flex;
@@ -6171,7 +6194,7 @@ select:focus-visible {
   flex: 999 1 560px;
   min-width: 0;
   background: #fff;
-  border: 1px solid #E3DED4;
+  border: 1px solid var(--line);
   border-radius: 24px;
   padding: clamp(24px, 4vw, 56px);
   scroll-margin-top: calc(var(--lv-header-h) + 20px)
@@ -6249,15 +6272,17 @@ select:focus-visible {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: var(--bg);
-  border: 1px solid transparent;
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 16px;
   color: var(--body);
-  transition: border-color .15s
+  transition: border-color .15s, background .15s, box-shadow .15s
 }
 
 .lv-card:hover {
-  border-color: #D3CDC1
+  border-color: #B4CBE2;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .05)
 }
 
 .lv-card:focus-visible {
@@ -6336,7 +6361,8 @@ select:focus-visible {
   gap: 16px;
   padding: 72px 24px;
   border-radius: 16px;
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   text-align: center;
   font-size: 15px;
   color: var(--body)
@@ -6426,7 +6452,8 @@ select:focus-visible {
 }
 
 .lv-pane {
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 16px;
   padding: 22px;
   display: flex;
@@ -6559,20 +6586,20 @@ select:focus-visible {
 }
 
 .lv-table thead th {
-  background: var(--bg);
+  background: var(--stone);
   font-size: 13px;
   font-weight: 600;
-  color: #5F635D
+  color: var(--body)
 }
 
 .lv-table tbody th {
   font-weight: 500;
-  color: #5F635D;
+  color: var(--body);
   width: 30%
 }
 
 .lv-table .is-hl {
-  background: #F2F6FA;
+  background: #F0F6FC;
   font-weight: 600
 }
 
@@ -6595,7 +6622,7 @@ select:focus-visible {
 .lv-steps>i {
   display: flex;
   align-items: center;
-  color: #BDB6A8;
+  color: #94A3B8;
   font-style: normal;
   font-size: 20px
 }
@@ -6611,25 +6638,31 @@ select:focus-visible {
 .lv-flow span {
   padding: 10px 14px;
   border-radius: 10px;
-  background: var(--bg)
+  background: var(--stone);
+  border: 1px solid var(--line2)
 }
 
 .lv-flow span.is-key {
   background: var(--accent);
+  border-color: var(--accent);
   color: #fff
 }
 
 .lv-flow span.is-check {
-  background: var(--cta)
+  background: var(--brand-green-soft);
+  border-color: #B7DEC5;
+  color: var(--brand-green);
+  font-weight: 600
 }
 
 .lv-flow i {
-  color: #BDB6A8;
+  color: #94A3B8;
   font-style: normal
 }
 
 .lv-illus {
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 16px;
   padding: clamp(18px, 3vw, 32px)
 }
@@ -6687,7 +6720,7 @@ select:focus-visible {
 
 .lv-bar {
   height: 12px;
-  background: #E3DDD1;
+  background: #E2E8F0;
   border-radius: 999px;
   overflow: hidden
 }
@@ -6712,11 +6745,13 @@ select:focus-visible {
   gap: 4px;
   padding: 16px 18px;
   border: 1px solid var(--line2);
-  border-radius: 14px
+  border-radius: 14px;
+  transition: background .15s, border-color .15s
 }
 
 .lv-pn a:hover {
-  background: var(--bg)
+  background: var(--stone);
+  border-color: #C2D4E8
 }
 
 .lv-pn a.is-next {
@@ -6731,6 +6766,7 @@ select:focus-visible {
 
 .lv-art-cta {
   background: var(--cta);
+  border: 1px solid #D3E1F0;
   border-radius: 18px;
   padding: 28px;
   display: flex;
@@ -6762,14 +6798,17 @@ select:focus-visible {
   gap: 12px;
   align-items: center;
   padding: 14px 16px;
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 14px;
   color: var(--ink) !important;
-  font-weight: 500
+  font-weight: 500;
+  transition: background .15s, border-color .15s
 }
 
 .lv-video-list a:hover {
-  background: var(--stone)
+  background: var(--accent-soft);
+  border-color: #C3D8EE
 }
 
 .lv-video-list svg {
@@ -6815,7 +6854,7 @@ select:focus-visible {
 .lv-org-line {
   width: 1px;
   height: 28px;
-  background: #BDB6A8
+  background: #CBD5E1
 }
 
 .lv-org-row {
@@ -6823,13 +6862,14 @@ select:focus-visible {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
-  border-top: 1px solid #BDB6A8;
+  border-top: 1px solid #CBD5E1;
   padding-top: 28px;
   position: relative
 }
 
 .lv-org-row>div {
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 14px;
   padding: 18px;
   display: flex;
@@ -6847,7 +6887,8 @@ select:focus-visible {
 .lv-map {
   aspect-ratio: 16/9;
   border-radius: 16px;
-  background: repeating-linear-gradient(0deg, transparent 0 39px, #E3DDD1 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #E3DDD1 39px 40px), var(--bg);
+  border: 1px solid var(--line2);
+  background: repeating-linear-gradient(0deg, transparent 0 39px, #E2E8F0 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #E2E8F0 39px 40px), var(--stone);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6863,8 +6904,8 @@ select:focus-visible {
 }
 
 .lv-placeholder {
-  border: 1px dashed #C9C2B4;
-  background: var(--sand);
+  border: 1px dashed #CBD5E1;
+  background: var(--stone);
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -6937,7 +6978,7 @@ select:focus-visible {
 
 .lv-contact-box {
   background: #fff;
-  border: 1px solid var(--line2);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 22px;
   display: flex;
@@ -6954,7 +6995,7 @@ select:focus-visible {
 
 .lv-form {
   background: #fff;
-  border: 1px solid #E3DED4;
+  border: 1px solid var(--line);
   border-radius: 24px;
   padding: clamp(24px, 4vw, 48px);
   display: flex;
@@ -6996,12 +7037,17 @@ select:focus-visible {
   padding: 18px;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--stone);
   text-align: left;
   cursor: pointer;
   font: inherit;
   color: var(--ink);
-  position: relative
+  position: relative;
+  transition: border-color .15s, background .15s
+}
+
+.lv-choice button:hover {
+  border-color: #93B5D9
 }
 
 .lv-choice button small {
@@ -7073,14 +7119,14 @@ select:focus-visible {
 
 .lv-upload {
   position: relative;
-  border: 1px dashed #C9C2B4;
+  border: 1px dashed #CBD5E1;
   border-radius: 14px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  background: var(--bg);
+  background: var(--stone);
   color: var(--muted);
   text-align: center
 }
@@ -7093,7 +7139,8 @@ select:focus-visible {
 }
 
 .lv-note {
-  background: var(--bg);
+  background: var(--stone);
+  border: 1px solid var(--line2);
   border-radius: 14px;
   padding: 16px 18px;
   font-size: 14px;
@@ -7122,7 +7169,7 @@ select:focus-visible {
 }
 
 .lv-privacy th {
-  background: var(--bg);
+  background: var(--stone);
   width: 28%;
   font-weight: 500;
   color: var(--muted)
@@ -7177,8 +7224,8 @@ select:focus-visible {
 
 /* ---------- Footer ---------- */
 .lv-footer {
-  background: var(--ink);
-  color: #D9D4CA;
+  background: #0F172A;
+  color: #CBD5E1;
   padding: 64px 0 40px;
   margin-top: auto
 }
@@ -7205,7 +7252,7 @@ select:focus-visible {
 
 .lv-footer-brand p {
   font-size: 14px;
-  color: #B9B3A8
+  color: #94A3B8
 }
 
 .lv-footer-cols {
@@ -7223,13 +7270,13 @@ select:focus-visible {
 }
 
 .lv-footer-cols span {
-  color: #8F897E;
+  color: #64748B;
   font-family: var(--mono);
   font-size: 12px
 }
 
 .lv-footer-cols a {
-  color: #E8E4DC
+  color: #E2E8F0
 }
 
 .lv-footer-cols a:hover {
@@ -7246,14 +7293,20 @@ select:focus-visible {
   align-items: center;
   height: 40px;
   padding: 0 14px;
-  border: 1px solid #4A504C;
+  border: 1px solid #334155;
   border-radius: 999px;
   color: #fff;
-  font-size: 13px
+  font-size: 13px;
+  transition: border-color .15s, background .15s
+}
+
+.lv-sns a:hover {
+  border-color: #64748B;
+  background: rgba(255, 255, 255, .06)
 }
 
 .lv-footer-bottom {
-  border-top: 1px solid #3A403C;
+  border-top: 1px solid #1E293B;
   margin-top: 48px;
   padding-top: 24px;
   display: flex;
@@ -7261,7 +7314,7 @@ select:focus-visible {
   gap: 12px 32px;
   justify-content: space-between;
   font-size: 13px;
-  color: #A39D92
+  color: #94A3B8
 }
 
 .lv-footer-bottom a {
