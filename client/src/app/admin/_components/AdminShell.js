@@ -1,0 +1,153 @@
+"use client";
+
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import {
+  Activity,
+  Bell,
+  Eye,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  PanelTop,
+} from "@/components/icons";
+
+const navigation = [
+  { label: "대시보드", href: "/admin/dashboard", Icon: LayoutDashboard },
+  { label: "주요제품", href: "/admin/products", Icon: Package },
+  { label: "시공사례", href: "/admin/projects", Icon: FileText },
+  { label: "최신기술", href: "/admin/technology", Icon: PanelTop },
+  { label: "뉴스·자료", href: "/admin/news", Icon: FileText },
+  { label: "활동 기록", href: "/admin/activity", Icon: Activity },
+];
+
+const roles = ["최고관리자", "관리자", "사례 작성자", "문의 담당자"];
+
+export default function AdminShell({ children }) {
+  const pathname = usePathname();
+  const [mobile, setMobile] = useState(false);
+  const [role, setRole] = useState(roles[0]);
+  const selected = navigation.find(
+    item => pathname === item.href || pathname.startsWith(`${item.href}/`)
+  );
+
+  return (
+    <div id="admin-root">
+      <div className="admin-shell">
+        <aside className={`admin-sidebar ${mobile ? "show" : ""}`}>
+          <Link className="admin-brand" href="/admin/dashboard" aria-label="관리자 대시보드">
+            <Image src="/images/levi-logo.png" alt="Levi system" width={150} height={30} priority />
+            <span>CMS</span>
+          </Link>
+          <div className="admin-workspace">
+            LEVI SYSTEM 웹사이트
+            <span aria-hidden="true">⌄</span>
+          </div>
+          <div className="side-label">WORKSPACE</div>
+          <nav aria-label="관리자 메뉴">
+            {navigation.map(({ label, href, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobile(false)}
+                className={`side-link ${selected?.href === href ? "active" : ""}`}
+                aria-current={selected?.href === href ? "page" : undefined}
+              >
+                <Icon size={17} />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="sidebar-bottom">
+            <div className="user-mini">
+              <div className="avatar">K</div>
+              <div>
+                <b>[담당자명]</b>
+                <small>{role}</small>
+              </div>
+            </div>
+            <Link className="side-link" href="/admin-login">
+              <LogOut size={16} />
+              로그아웃
+            </Link>
+          </div>
+        </aside>
+        <main className="admin-main">
+          <header className="admin-topbar">
+            <button
+              type="button"
+              className="admin-menu-toggle"
+              aria-label="관리자 메뉴 열기"
+              aria-expanded={mobile}
+              onClick={() => setMobile(value => !value)}
+            >
+              <Menu size={24} />
+            </button>
+            <div className="admin-breadcrumb">
+              관리자 / <b>{selected?.label ?? "대시보드"}</b>
+            </div>
+            <div className="admin-top-actions">
+              <Link className="preview-link" href="/" target="_blank">
+                <Eye size={15} /> 사이트 미리보기
+              </Link>
+              <button type="button" className="icon-button" aria-label="알림">
+                <Bell size={17} />
+              </button>
+              <label className="role-switch">
+                <span>시안 역할</span>
+                <select value={role} onChange={event => setRole(event.target.value)}>
+                  {roles.map(item => <option key={item}>{item}</option>)}
+                </select>
+              </label>
+            </div>
+          </header>
+          <div className="admin-content">{children}</div>
+        </main>
+      </div>
+      <style jsx global>{`
+        #admin-root .admin-menu-toggle { display: none; }
+        #admin-root .toolbar-left { display: flex; gap: 8px; }
+        #admin-root .toolbar-left select,
+        #admin-root .toolbar-right input {
+          min-height: 38px; border: 1px solid var(--line); background: #fff;
+          padding: 0 10px; font-size: 11px; border-radius: 3px;
+        }
+        #admin-root .toolbar-right input { width: min(250px, 100%); }
+        #admin-root .admin-resource-grid {
+          display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+        }
+        #admin-root .admin-resource-card { display: block; color: inherit; }
+        #admin-root .admin-resource-card > span { font-size: 15px; font-weight: 700; }
+        #admin-root .admin-resource-card p,
+        #admin-root .admin-data-note { color: #77868a; font-size: 11px; line-height: 1.7; }
+        #admin-root .admin-resource-card b { color: var(--brand-dark); font-size: 10px; }
+        #admin-root .admin-data-note { margin: 14px 0 0; }
+        #admin-root .empty-row { padding: 26px; text-align: center; color: #77868a; }
+        #admin-root .editor-panel { margin-bottom: 20px; }
+        #admin-root .editor-grid { margin-top: 20px; }
+        #admin-root .editor-grid .field > span { display: block; }
+        #admin-root .editor-footer { flex-wrap: wrap; gap: 12px; }
+        #admin-root .editor-footer p { flex: 1 1 100%; margin: 0; color: #52646a; }
+        #admin-root .editor-footer .form-actions { display: flex; gap: 8px; margin-left: auto; }
+        #admin-root .sr-only {
+          position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+          overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+        }
+        @media (max-width: 700px) {
+          #admin-root .admin-menu-toggle { display: inline-flex; border: 0; background: transparent; padding: 4px; }
+          #admin-root .admin-resource-grid { grid-template-columns: 1fr; }
+          #admin-root .toolbar-left { flex-wrap: wrap; }
+          #admin-root .toolbar-left select { flex: 1; min-width: 130px; }
+          #admin-root .toolbar-right input { width: 100%; }
+          #admin-root .admin-toolbar .toolbar-right { width: 100%; }
+          #admin-root .editor-grid { grid-template-columns: 1fr; }
+          #admin-root .editor-grid .field.full { grid-column: auto; }
+        }
+      `}</style>
+    </div>
+  );
+}
