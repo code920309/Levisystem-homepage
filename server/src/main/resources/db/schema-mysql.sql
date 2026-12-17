@@ -1,5 +1,5 @@
 -- Generated from the revised Levisystem table-definition workbook.
--- MySQL 8.0.16+; CHECK constraints are enforced from this version.
+-- MariaDB 10.2.1+; CHECK constraints are enforced from this version.
 -- CRM/ERP tables are design proposals; the application API/database is not connected yet.
 SET NAMES utf8mb4;
 
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS `media_asset` (
   `file_url` VARCHAR(255) NOT NULL,
   `mime_type` VARCHAR(100) NOT NULL,
   `sort_order` INT NOT NULL DEFAULT 0,
-  CONSTRAINT `ck_media_asset_owner_type` CHECK (`owner_type` IN ('PRODUCT', 'PROJECT', 'TECH', 'NEWS', 'CRM_ERP_DOCUMENT', 'DESIGN', 'QUALITY_REPORT')),
+  CONSTRAINT `ck_media_asset_owner_type` CHECK (`owner_type` IN ('PRODUCT', 'PROJECT', 'TECH', 'NEWS', 'CRM_ERP_DOCUMENT', 'QUALITY_REPORT')),
   PRIMARY KEY (`asset_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -517,30 +517,6 @@ CREATE TABLE IF NOT EXISTS `erp_project_stage_history` (
   PRIMARY KEY (`stage_history_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `erp_design_revision` (
-  `design_id` BIGINT AUTO_INCREMENT NOT NULL,
-  `project_id` BIGINT NOT NULL,
-  `drawing_no` VARCHAR(50) NOT NULL,
-  `design_type` VARCHAR(20) NOT NULL,
-  `title` VARCHAR(200) NOT NULL,
-  `revision_no` VARCHAR(10) NOT NULL,
-  `revision_reason` TEXT,
-  `approval_status` VARCHAR(20) NOT NULL,
-  `asset_id` BIGINT,
-  `created_by` BIGINT NOT NULL,
-  `approved_by` BIGINT,
-  `approved_at` DATETIME,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (`project_id`) REFERENCES `erp_project` (`project_id`),
-  CONSTRAINT `ck_erp_design_revision_design_type` CHECK (`design_type` IN ('MECHANICAL', 'ELECTRICAL', 'PLC', 'OTHER')),
-  UNIQUE (`project_id`, `drawing_no`, `revision_no`),
-  CONSTRAINT `ck_erp_design_revision_approval_status` CHECK (`approval_status` IN ('DRAFT', 'REVIEW', 'APPROVED', 'REJECTED')),
-  FOREIGN KEY (`asset_id`) REFERENCES `media_asset` (`asset_id`),
-  FOREIGN KEY (`created_by`) REFERENCES `admin_user` (`user_id`),
-  FOREIGN KEY (`approved_by`) REFERENCES `admin_user` (`user_id`),
-  PRIMARY KEY (`design_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS `erp_stock_transaction` (
   `transaction_id` BIGINT AUTO_INCREMENT NOT NULL,
   `item_id` BIGINT NOT NULL,
@@ -676,7 +652,7 @@ CREATE TABLE IF NOT EXISTS `crm_erp_document` (
   `uploaded_by` BIGINT NOT NULL,
   `uploaded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `note` TEXT,
-  CONSTRAINT `ck_crm_erp_document_document_type` CHECK (`document_type` IN ('QUOTE', 'CONTRACT', 'PO', 'DRAWING', 'TEST_REPORT', 'FAT', 'SAT', 'OTHER')),
+  CONSTRAINT `ck_crm_erp_document_document_type` CHECK (`document_type` IN ('QUOTE', 'CONTRACT', 'PO', 'TEST_REPORT', 'FAT', 'SAT', 'OTHER')),
   FOREIGN KEY (`project_id`) REFERENCES `erp_project` (`project_id`),
   FOREIGN KEY (`inquiry_id`) REFERENCES `inquiry` (`inquiry_id`),
   FOREIGN KEY (`contract_id`) REFERENCES `crm_contract` (`contract_id`),
