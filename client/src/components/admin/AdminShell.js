@@ -32,7 +32,7 @@ const roles = ["최고관리자", "관리자", "사례 작성자", "문의 담�
 const superOnly = ["사이트 설정", "활동 기록"];
 const navItems = [
   ["대시보드", LayoutDashboard],
-  ["시공사례 관리", FileText],
+  ["적용사례 관리", FileText],
   ["일반 콘텐츠", PanelTop],
   ["사이트 설정", Settings],
   ["활동 기록", Activity],
@@ -42,7 +42,7 @@ const DISCONNECTED = ["상담신청 관리", "상담신청 관리:detail", "계�
 
 function desc(section) {
   if (section === "대시보드") return "사이트 운영 현황을 한눈에 확인하세요.";
-  if (section === "시공사례 관리") return "시공사례를 작성하고 공개 상태를 관리합니다.";
+  if (section === "적용사례 관리") return "적용사례를 작성하고 공개 상태를 관리합니다.";
   return `${section}를 관리합니다.`;
 }
 
@@ -82,7 +82,7 @@ export default function AdminShell() {
   /* 끊어 둔 화면은 어떤 경로로도 그리지 않습니다 (go 에서 막지만 한 번 더) */
   const shown = DISCONNECTED.includes(section) ? "대시보드" : section;
   let content = adminViews[shown] ?? adminViews["활동 기록"];
-  if (shown === "시공사례 관리" && caseEdit) content = adminViews["시공사례 관리:edit"];
+  if (shown === "적용사례 관리" && caseEdit) content = adminViews["적용사례 관리:edit"];
 
   return (
     <div id="admin-root" onClick={handleClick}>

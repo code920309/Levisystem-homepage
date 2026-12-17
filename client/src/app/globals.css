@@ -6226,7 +6226,7 @@ select:focus-visible {
   }
 }
 
-/* ---------- Card list (주요제품·시공사례·최신기술 목록 페이지의 오른쪽 본문: components/list/CardList) ----------
+/* ---------- Card list (주요제품·적용사례·최신기술 목록 페이지의 오른쪽 본문: components/list/CardList) ----------
    "전 제품 한눈에 비교" 글의 카드(.lv-pane)와 같은 모양. 3열 → 980px 이하 2열 → 760px 이하 1열. 사진 16:10
    분류·건수·핵심 수치는 한글이 섞여서 --mono(영문 전용 글꼴) 대신 본문 글꼴을 씁니다 */
 .lv-cardlist {

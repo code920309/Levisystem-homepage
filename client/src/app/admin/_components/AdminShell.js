@@ -19,7 +19,7 @@ import {
 const navigation = [
   { label: "대시보드", href: "/admin/dashboard", Icon: LayoutDashboard },
   { label: "주요제품", href: "/admin/products", Icon: Package },
-  { label: "시공사례", href: "/admin/projects", Icon: FileText },
+  { label: "적용사례", href: "/admin/projects", Icon: FileText },
   { label: "최신기술", href: "/admin/technology", Icon: PanelTop },
   { label: "뉴스·자료", href: "/admin/news", Icon: FileText },
   { label: "활동 기록", href: "/admin/activity", Icon: Activity },

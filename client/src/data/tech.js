@@ -190,7 +190,7 @@ const articles = [
                   5° 이하
                 </td>
                 <td>
-                  <Link href="/projects/psr-printing">시공사례 보기</Link>
+                  <Link href="/projects/psr-printing">적용사례 보기</Link>
                 </td>
               </tr>
               <tr>
@@ -200,7 +200,7 @@ const articles = [
                   5°
                 </td>
                 <td>
-                  <Link href="/projects/fpcb-bonding">시공사례 보기</Link>
+                  <Link href="/projects/fpcb-bonding">적용사례 보기</Link>
                 </td>
               </tr>
               <tr>

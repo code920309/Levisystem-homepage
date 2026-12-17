@@ -1,5 +1,5 @@
 /* 홈 (원본: kkk/index.html 의 <main> 안쪽)
-   시공사례 카드·고객사·뉴스 카드·연락처는 src/data/ 함수로 읽습니다.
+   적용사례 카드·고객사·뉴스 카드·연락처는 src/data/ 함수로 읽습니다.
    히어로·사업 분야·적용 공정·원리 그림은 홈 화면 문구라 이 파일에 둡니다. */
 import Link from "next/link";
 import { getCases } from "@/data/cases";
@@ -63,7 +63,7 @@ export default async function HomePage() {
                   </svg>
                 </Link>
                 <Link href="/projects" className="lv-btn lv-btn--line ">
-                  <span data-en="View projects">시공사례 보기</span>
+                  <span data-en="View projects">적용사례 보기</span>
                 </Link>
               </div>
               <p className="lv-cap">
@@ -504,10 +504,10 @@ export default async function HomePage() {
           <div className="lv-section-head">
             <div>
               <span className="lv-eyebrow">Selected projects</span>
-              <h2 className="lv-h2">현장에서 검증된 시공사례</h2>
+              <h2 className="lv-h2">현장에서 검증된 적용사례</h2>
             </div>
             <Link href="/projects" className="lv-btn lv-btn--line ">
-              시공사례 전체보기
+              적용사례 전체보기
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"

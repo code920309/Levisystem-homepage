@@ -50,7 +50,6 @@ export async function getModuleRecords(moduleId) {
     inquiries: [],
     contracts: [],
     projects: [],
-    designs: [],
     bom: [],
     purchases: [],
     "production-qc": [],
@@ -66,7 +65,7 @@ export async function getModuleRecords(moduleId) {
         비고: "DB 연결 시 자동 유입",
       },
       {
-        "연동/정책 항목": "프로젝트/도면/시리얼 채번 규칙",
+        "연동/정책 항목": "프로젝트/장비 시리얼 채번 규칙",
         구분: "기준 정보",
         "적용 단계": "1단계",
         "현재 상태": "사장님 확인 대기",

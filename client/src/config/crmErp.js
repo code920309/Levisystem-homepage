@@ -11,7 +11,7 @@ export const CRM_ERP_ROLES = [
   "경영/정산 담당",
 ];
 
-/* 표준 17단계 업무 프로세스 (4개 Phase) */
+/* 표준 16단계 업무 프로세스 (4개 Phase) */
 export const PROJECT_STAGES = [
   { code: "01", phase: "CRM", label: "고객 문의 및 상담", moduleId: "inquiries" },
   { code: "02", phase: "CRM", label: "요구사항 파악 및 미팅", moduleId: "inquiries" },
@@ -19,17 +19,16 @@ export const PROJECT_STAGES = [
   { code: "04", phase: "CRM", label: "견적서 작성 및 제출", moduleId: "contracts" },
   { code: "05", phase: "CRM", label: "계약 체결 또는 PO 접수", moduleId: "contracts" },
   { code: "06", phase: "ENG/조달", label: "프로젝트 등록", moduleId: "projects" },
-  { code: "07", phase: "ENG/조달", label: "장비 설계 및 도면 작성", moduleId: "designs" },
-  { code: "08", phase: "ENG/조달", label: "BOM 작성/필요 부품 확인", moduleId: "bom" },
-  { code: "09", phase: "ENG/조달", label: "부품 구매/외주 가공 요청", moduleId: "purchases" },
-  { code: "10", phase: "ENG/조달", label: "부품 입고 및 재고 확인", moduleId: "bom" },
-  { code: "11", phase: "제작/검증", label: "장비 제작 및 조립", moduleId: "production-qc" },
-  { code: "12", phase: "제작/검증", label: "성능 시험 및 품질검사", moduleId: "production-qc" },
-  { code: "13", phase: "제작/검증", label: "고객 검수(FAT)", moduleId: "production-qc" },
-  { code: "14", phase: "납품/정산/CS", label: "장비 납품 및 설치", moduleId: "production-qc" },
-  { code: "15", phase: "납품/정산/CS", label: "정상 작동 확인(SAT)", moduleId: "production-qc" },
-  { code: "16", phase: "납품/정산/CS", label: "대금 수금 및 원가 정산", moduleId: "settlements" },
-  { code: "17", phase: "납품/정산/CS", label: "사후관리 및 유지보수", moduleId: "as-tickets" },
+  { code: "07", phase: "ENG/조달", label: "BOM 작성/필요 부품 확인", moduleId: "bom" },
+  { code: "08", phase: "ENG/조달", label: "부품 구매/외주 가공 요청", moduleId: "purchases" },
+  { code: "09", phase: "ENG/조달", label: "부품 입고 및 재고 확인", moduleId: "bom" },
+  { code: "10", phase: "제작/검증", label: "장비 제작 및 조립", moduleId: "production-qc" },
+  { code: "11", phase: "제작/검증", label: "성능 시험 및 품질검사", moduleId: "production-qc" },
+  { code: "12", phase: "제작/검증", label: "고객 검수(FAT)", moduleId: "production-qc" },
+  { code: "13", phase: "납품/정산/CS", label: "장비 납품 및 설치", moduleId: "production-qc" },
+  { code: "14", phase: "납품/정산/CS", label: "정상 작동 확인(SAT)", moduleId: "production-qc" },
+  { code: "15", phase: "납품/정산/CS", label: "대금 수금 및 원가 정산", moduleId: "settlements" },
+  { code: "16", phase: "납품/정산/CS", label: "사후관리 및 유지보수", moduleId: "as-tickets" },
 ];
 
 /* 프로젝트 통합 상세 허브 6개 탭 스키마 */
@@ -46,10 +45,10 @@ export const PROJECT_HUB_TABS = [
     ],
   },
   {
-    id: "design-bom",
-    label: "도면/BOM",
-    desc: "설계 도면 버전(Rev) 이력 및 장비 구성품(챔버, 펌프, 전원, PLC 등) 소요량 목록",
-    columns: ["구분", "도면/품목번호", "품목명 및 규격", "버전(Rev)", "소요량", "승인/재고 상태"],
+    id: "bom",
+    label: "BOM/구성품",
+    desc: "장비 구성품(챔버, 펌프, 전원, PLC 등)의 소요량과 재고/조달 상태",
+    columns: ["품목번호", "품목명 및 규격", "소요량", "재고/조달 상태"],
   },
   {
     id: "purchase-inbound",
@@ -88,7 +87,7 @@ export const CRM_ERP_GROUPS = [
         label: "경영 대시보드",
         domain: "INTEGRATED",
         phase: "전체",
-        desc: "17단계 업무 파이프라인 현황과 수주/미입고/미수금/일정 지연을 한눈에 확인합니다.",
+        desc: "16단계 업무 파이프라인 현황과 수주/미입고/미수금/일정 지연을 한눈에 확인합니다.",
       },
     ],
   },
@@ -146,28 +145,27 @@ export const CRM_ERP_GROUPS = [
         label: "프로젝트 관리(허브)",
         domain: "ERP",
         phase: "1단계",
-        desc: "수주 장비 건을 프로젝트 단위로 등록하고 17단계 진행률과 사양/도면/BOM/제작/검수/수금을 통합 관리합니다.",
+        desc: "수주 장비 건을 프로젝트 단위로 등록하고 16단계 진행률과 사양/BOM/제작/검수/수금을 통합 관리합니다.",
         primaryAction: "신규 프로젝트 등록",
-        columns: ["프로젝트 코드", "고객사", "장비명", "생산방식(ETO/MTO)", "현재 단계(01-17)", "납기일"],
+        columns: ["프로젝트 코드", "고객사", "장비명", "생산방식(ETO/MTO)", "현재 단계(01-16)", "납기일"],
         linksTo: [
-          { target: "designs", label: "설계/도면" },
           { target: "bom", label: "BOM/재고" },
           { target: "purchases", label: "구매/외주" },
         ],
       },
-      {
-        id: "designs",
-        label: "설계/도면 관리",
-        domain: "ERP",
-        phase: "1단계",
-        desc: "프로젝트별 기구/전장/PLC 도면 파일과 수정 사유, 변경 전후 버전(Rev), 승인 상태를 관리합니다.",
-        primaryAction: "도면 등록(Rev)",
-        columns: ["도면번호", "연결 프로젝트", "도면명", "버전(Rev)", "설계자/수정사유", "승인 상태"],
-        linksTo: [
-          { target: "bom", label: "BOM 작성/확인" },
-          { target: "purchases", label: "외주가공 도면 전달" },
-        ],
-      },
+      // {
+      //   id: "designs",
+      //   label: "설계/도면 관리",
+      //   domain: "ERP",
+      //   phase: "1단계",
+      //   desc: "프로젝트별 기구/전장/PLC 도면 파일과 수정 사유, 변경 전후 버전(Rev), 승인 상태를 관리합니다.",
+      //   primaryAction: "도면 등록(Rev)",
+      //   columns: ["도면번호", "연결 프로젝트", "도면명", "버전(Rev)", "설계자/수정사유", "승인 상태"],
+      //   linksTo: [
+      //     { target: "bom", label: "BOM 작성/확인" },
+      //     { target: "purchases", label: "외주가공 도면 전달" },
+      //   ],
+      // },
       {
         id: "bom",
         label: "BOM/재고 관리",

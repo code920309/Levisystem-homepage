@@ -173,7 +173,7 @@ DB에 넣지 않는 것(`navigation.js`, `sections.js`, 상담 폼 선택지)은
 | U | `updateProduct(id, patch)` | 아직 없음 | `PATCH /admin/contents/{id}?type=product` |
 | D | `deleteProduct(id)` | 아직 없음 | `DELETE /admin/contents/{id}?type=product` |
 
-#### 시공사례 — `cases.js`
+#### 적용사례 — `cases.js`
 
 | 구분 | 함수 | 쓰는 곳 | API |
 |---|---|---|---|
@@ -286,7 +286,7 @@ DB에 넣지 않는 것(`navigation.js`, `sections.js`, 상담 폼 선택지)은
 | `products` | `method` | `Ar 대기압` · `N₂ DBD` · `Jet` · `진공` |
 | | `width` | `포인트` · `300mm 이하` · `300mm 초과` |
 | | `gas` | `Ar` · `O₂` · `N₂` · `CF₄` · `CDA` |
-| `projects` | `featured` | `true` 면 홈 "현장에서 검증된 시공사례"에 나올 글만 |
+| `projects` | `featured` | `true` 면 홈 "현장에서 검증된 적용사례"에 나올 글만 |
 
 응답 `200`
 
@@ -477,7 +477,7 @@ Idempotency-Key: 8f3c1a2e-...
 | 기능 | `super` | `admin` | `writer` | `inquiry` |
 |---|:-:|:-:|:-:|:-:|
 | 대시보드 | ✓ | ✓ | ✓ | ✓ |
-| 시공사례 | ✓ | ✓ | ✓ (배정 분야) | |
+| 적용사례 | ✓ | ✓ | ✓ (배정 분야) | |
 | 상담신청 | ✓ | ✓ | | ✓ (배정 분야) |
 | 제품·뉴스·기술·회사소개 | ✓ | ✓ | | |
 | 고객사·연혁 | ✓ | ✓ | | |
@@ -548,7 +548,7 @@ Idempotency-Key: 8f3c1a2e-...
 | `type` | `product` · `project` · `technology` · `news` · `about` (필수) |
 | `q` | 제목 검색 |
 | `cat` | 분류 |
-| `area` | 사업 분야 (시공사례만) |
+| `area` | 사업 분야 (적용사례만) |
 | `status` | `draft` · `published` |
 | `page`, `limit` | 쪽 나누기 |
 
@@ -589,7 +589,7 @@ Idempotency-Key: 8f3c1a2e-...
 **`id` 수정**: 공개한 뒤 바꾸면 기존 링크가 깨집니다. **공개 글은 `id` 수정을 막습니다**(`409`). 꼭 바꿔야 하면 내리고(`unpublish`) 바꾼 뒤 다시 공개합니다.
 `[확인 필요]` 옛 주소를 새 주소로 넘겨 주는 기록(redirect)까지 둘지.
 
-**고객사 정보**: 시공사례 시안의 안내대로 고객사명 등 공개가 어려운 정보는 넣지 않습니다. 서버에서 막지는 않습니다.
+**고객사 정보**: 적용사례 시안의 안내대로 고객사명 등 공개가 어려운 정보는 넣지 않습니다. 서버에서 막지는 않습니다.
 
 **사이트 반영**: 공개·고치기·지우기·순서 바꾸기가 끝나면 서버가 공개 사이트에 알려 캐시를 새로 만들게 해야 합니다.
 `[확인 필요]` 방식(사이트의 재검증 주소 호출 등)은 프론트와 함께 정합니다.
@@ -608,7 +608,7 @@ Idempotency-Key: 8f3c1a2e-...
 
 #### `POST /admin/media`
 
-`multipart/form-data`, 필드 `file`. JPG·PNG, 장당 10MB (시공사례 시안 기준).
+`multipart/form-data`, 필드 `file`. JPG·PNG, 장당 10MB (적용사례 시안 기준).
 
 응답 `201`
 

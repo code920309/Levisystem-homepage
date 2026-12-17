@@ -12,9 +12,9 @@ export const resources = {
   },
   projects: {
     slug: "projects",
-    label: "시공사례",
-    singular: "시공사례",
-    description: "시공사례를 작성하고 공개 상태를 관리합니다.",
+    label: "적용사례",
+    singular: "적용사례",
+    description: "적용사례를 작성하고 공개 상태를 관리합니다.",
   },
   technology: {
     slug: "technology",
