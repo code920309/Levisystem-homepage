@@ -1,4 +1,4 @@
-/* 블로그형 페이지(주요제품·시공사례·최신기술·회사소개·뉴스)의 화면 문구
+/* 블로그형 페이지(주요제품·적용사례·최신기술·회사소개·뉴스)의 화면 문구
    원본: kkk/js/pages/*.js 의 LV.blog({ ... }) 설정 중 글 배열과 분류를 뺀 부분
    글·분류 같은 데이터는 src/data/ 에 있고, 여기는 화면 제목·설명·버튼 문구만 둡니다.
    base: 주소 첫 경로 · pageSize: 목록 처음 개수 · nextWord: "이전/다음 ○○" 의 낱말
@@ -31,8 +31,8 @@ const sections = {
   projects: {
     base: "projects",
     eyebrow: "Projects · Reference",
-    title: "시공사례",
-    crumbs: "시공사례",
+    title: "적용사례",
+    crumbs: "적용사례",
     nextWord: "사례",
     emptyText: "조건에 맞는 사례가 없습니다",
     card: { summary: "lead", key: "result" },

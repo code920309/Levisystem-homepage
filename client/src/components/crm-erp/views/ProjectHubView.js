@@ -1,8 +1,8 @@
 "use client";
 
 /* 프로젝트 관리(핵심 허브) 뷰
-   - 상단: 프로젝트 목록 + 17단계 필터
-   - 하단: 프로젝트 통합 상세 허브 스켈레톤 (17단계 진행 타임라인 + 6개 통합 탭) */
+   - 상단: 프로젝트 목록 + 16단계 필터
+   - 하단: 프로젝트 통합 상세 허브 스켈레톤 (16단계 진행 타임라인 + 6개 통합 탭) */
 import { useState } from "react";
 import { PROJECT_HUB_TABS, PROJECT_STAGES } from "@/config/crmErp";
 import { ArrowRight, Plus } from "@/components/icons";
@@ -36,7 +36,7 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
             value={stageFilter}
             onChange={e => setStageFilter(e.target.value)}
           >
-            <option value="ALL">전체 단계 (01-17)</option>
+            <option value="ALL">전체 단계 (01-16)</option>
             {PROJECT_STAGES.map(s => (
               <option key={s.code} value={s.code}>
                 {`${s.code}. ${s.label}`}
@@ -99,16 +99,9 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
           <div className="panel-heading">
             <div>
               <h2>프로젝트 통합 상세 허브 (구조 미리보기)</h2>
-              <p>하나의 프로젝트 코드 아래 17단계 진행 상태와 6개 업무 탭이 연결됩니다.</p>
+              <p>하나의 프로젝트 코드 아래 16단계 진행 상태와 6개 업무 탭이 연결됩니다.</p>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => onNavigate("designs")}
-              >
-                도면 관리 <ArrowRight size={13} />
-              </button>
               <button
                 type="button"
                 className="link-button"

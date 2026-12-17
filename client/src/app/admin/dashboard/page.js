@@ -3,7 +3,7 @@ import { AdminSection } from "../_components/ContentManager";
 
 const links = [
   ["주요제품", "/admin/products", "제품 정보와 분류를 관리합니다."],
-  ["시공사례", "/admin/projects", "고객 적용 사례를 관리합니다."],
+  ["적용사례", "/admin/projects", "고객 적용 사례를 관리합니다."],
   ["최신기술", "/admin/technology", "기술 콘텐츠 및 자료를 관리합니다."],
   ["뉴스·자료", "/admin/news", "뉴스, 언론보도, 영상을 관리합니다."],
 ];

@@ -21,7 +21,7 @@ export default function NotFoundContent() {
             주요제품
           </Link>
           <Link href="/projects" className="lv-btn lv-btn--line">
-            시공사례
+            적용사례
           </Link>
         </div>
       </div>

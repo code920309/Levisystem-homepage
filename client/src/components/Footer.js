@@ -28,7 +28,7 @@ export default async function Footer() {
             <nav aria-label="제품과 기술">
               <span>PRODUCTS</span>
               <Link href="/products">주요제품</Link>
-              <Link href="/projects">시공사례</Link>
+              <Link href="/projects">적용사례</Link>
               <Link href="/technology">최신기술</Link>
               <Link href="/technology/downloads">자료 다운로드</Link>
             </nav>

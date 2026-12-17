@@ -1,4 +1,4 @@
-/* 시공사례 데이터
+/* 적용사례 데이터
    원본: kkk/js/pages/projects.js 의 posts 배열 (본문 html → JSX)
 
    화면은 이 파일의 배열을 직접 읽지 않고 아래 export 함수로만 읽습니다.
@@ -7,7 +7,7 @@
 
    필드
    id(주소 /projects/id) · cat(분류) · badge(방식) · date · thumb(목록 사진) · title · result(결과 요약) · lead(본문 첫 문단)
-   featured(선택, true 면 홈 "현장에서 검증된 시공사례"에 배열 순서대로 노출) · body(본문 JSX)
+   featured(선택, true 면 홈 "현장에서 검증된 적용사례"에 배열 순서대로 노출) · body(본문 JSX)
    값 규칙
    - 반드시 있어야 하는 항목인데 자료가 없으면 "[확인 필요]" 문자열을 넣습니다. 임의로 만들어 넣지 않습니다.
    - null 은 "이 글에는 해당 없음"입니다(예: 비교표 글의 배지). 화면에 표시하지 않습니다.
@@ -729,14 +729,14 @@ const cases = [
   },
 ];
 
-/** 시공사례 목록. filter.cat(분류), filter.featured(true 면 홈 노출 사례만). 분류 "전체" 또는 빈 값은 거르지 않습니다. */
+/** 적용사례 목록. filter.cat(분류), filter.featured(true 면 홈 노출 사례만). 분류 "전체" 또는 빈 값은 거르지 않습니다. */
 export async function getCases(filter = {}) {
   return filterItems(cases, { cat: filter.cat }).filter(
     c => !filter.featured || c.featured === true
   );
 }
 
-/** 시공사례 하나. 없으면 null */
+/** 적용사례 하나. 없으면 null */
 export async function getCase(id) {
   return cases.find(c => c.id === id) ?? null;
 }
@@ -749,18 +749,18 @@ export async function getCaseCategories() {
 /* 만들기·고치기·지우기 (규칙: src/lib/store.js) */
 const REQUIRED = ["cat", "title"];
 
-/** 시공사례 만들기. data = 위 "필드" 모양. 목록이 최신순이라 기본으로 맨 앞에 넣습니다
+/** 적용사례 만들기. data = 위 "필드" 모양. 목록이 최신순이라 기본으로 맨 앞에 넣습니다
     (options.at 으로 자리 지정 가능). 반환: 만든 사례. id 가 맞지 않거나 겹치면, 필수 칸이 비면 DataError */
 export async function createCase(data, options = {}) {
   return createItem(cases, data, { required: REQUIRED, at: options.at ?? 0 });
 }
 
-/** 시공사례 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 사례, 없으면 null */
+/** 적용사례 고치기. patch 에 보낸 필드만 바뀝니다. 반환: 고친 사례, 없으면 null */
 export async function updateCase(id, patch) {
   return updateItem(cases, id, patch, { required: REQUIRED });
 }
 
-/** 시공사례 지우기. 반환: 지웠으면 true, 없으면 false */
+/** 적용사례 지우기. 반환: 지웠으면 true, 없으면 false */
 export async function deleteCase(id) {
   return deleteItem(cases, id);
 }

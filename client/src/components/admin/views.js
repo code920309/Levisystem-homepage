@@ -1,6 +1,6 @@
 /* 관리자(CMS) 메뉴별 화면 (원본: kkk/js/admin-views.js 의 HTML 문자열을 JSX 로 바꿈)
    버튼의 data-go / data-act 속성은 AdminShell.js 가 바깥에서 클릭을 받아 처리하는 표시입니다.
-   ":edit", ":detail" 은 시공사례 등록 화면, 상담 상세 화면입니다.
+   ":edit", ":detail" 은 적용사례 등록 화면, 상담 상세 화면입니다.
    "상담신청 관리"·"상담신청 관리:detail"·"계정·권한 관리" 화면은 지금 쓰지 않습니다(AdminShell 의 DISCONNECTED).
    나중에 다시 쓸 수 있게 지우지 않고 남겨 두었습니다. 상담신청은 앞으로 ERP 에서 처리할 예정입니다(ERP 미구현). */
 
@@ -74,7 +74,7 @@ const adminViews = {
             </svg>
           </div>
           <strong>[입력 필요]</strong>
-          <small>시공사례 [건수 입력]</small>
+          <small>적용사례 [건수 입력]</small>
         </div>
         <div className="stat-card">
           <div>
@@ -157,10 +157,10 @@ const adminViews = {
         <div className="admin-panel">
           <div className="panel-heading">
             <div>
-              <h2>임시저장 중인 시공사례</h2>
+              <h2>임시저장 중인 적용사례</h2>
               <p>작성 중인 콘텐츠를 이어서 편집하세요.</p>
             </div>
-            <button className="link-button" data-go="시공사례 관리">
+            <button className="link-button" data-go="적용사례 관리">
               전체보기
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -330,7 +330,7 @@ const adminViews = {
           <div>
             <span className="activity-dot"></span>
             <p>
-              <b>[담당자명]</b>　시공사례 “패키징 표면 활성화” 임시저장
+              <b>[담당자명]</b>　적용사례 “패키징 표면 활성화” 임시저장
             </p>
             <small>[시각 입력]</small>
           </div>
@@ -352,7 +352,7 @@ const adminViews = {
       </div>
     </>
   ),
-  "시공사례 관리": (
+  "적용사례 관리": (
     <>
       <div className="admin-toolbar">
         <div className="search-box">
@@ -399,7 +399,7 @@ const adminViews = {
               <path d="M5 12h14" />
               <path d="M12 5v14" />
             </svg>
-            시공사례 등록
+            적용사례 등록
           </button>
         </div>
       </div>
@@ -628,7 +628,7 @@ const adminViews = {
       </div>
     </>
   ),
-  "시공사례 관리:edit": (
+  "적용사례 관리:edit": (
     <>
       <div className="admin-toolbar">
         <div className="search-box">
@@ -682,7 +682,7 @@ const adminViews = {
       <div className="admin-panel editor-panel">
         <div className="editor-header">
           <div>
-            <h2>시공사례 등록</h2>
+            <h2>적용사례 등록</h2>
             <p>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -1734,7 +1734,7 @@ const adminViews = {
                 <td>
                   <b>[담당자명]</b>
                 </td>
-                <td>시공사례 수정</td>
+                <td>적용사례 수정</td>
                 <td>패키징 표면 활성화</td>
                 <td>영문 요약 업데이트</td>
               </tr>

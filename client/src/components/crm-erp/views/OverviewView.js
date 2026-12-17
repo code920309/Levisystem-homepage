@@ -2,7 +2,7 @@
 
 /* 경영 대시보드 뷰:
    - CRM/ERP 핵심 지표 요약
-   - 17단계 표준 업무 프로세스 파이프라인 (클릭 시 해당 모듈로 이동)
+   - 16단계 표준 업무 프로세스 파이프라인 (클릭 시 해당 모듈로 이동)
    - 3단계 확장 및 홈페이지(/request, /admin) 연계 상태 */
 import { PROJECT_STAGES } from "@/config/crmErp";
 import {
@@ -59,7 +59,7 @@ export default function OverviewView({ summary, onNavigate }) {
       <section className="admin-panel" style={{ marginBottom: 15 }}>
         <div className="panel-heading">
           <div>
-            <h2>17단계 표준 업무 프로세스 (ETO/MTO 프로젝트 흐름)</h2>
+            <h2>16단계 표준 업무 프로세스 (ETO/MTO 프로젝트 흐름)</h2>
             <p>각 단계를 선택하면 연결된 관리 모듈로 바로 이동합니다.</p>
           </div>
           <button type="button" className="btn primary" onClick={() => onNavigate("projects")}>
@@ -143,7 +143,7 @@ export default function OverviewView({ summary, onNavigate }) {
             </div>
             <div>
               <b>프로젝트 통합 상세 허브</b>
-              <small>사양/도면/BOM/발주/제작/검수/수금 통합 조회</small>
+              <small>사양/BOM/발주/제작/검수/수금 통합 조회</small>
             </div>
             <button type="button" className="link-button" onClick={() => onNavigate("projects")}>
               열기
