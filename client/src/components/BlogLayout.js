@@ -20,6 +20,7 @@
    셋 다 Suspense 로 감쌌습니다. 정적으로 미리 만드는 글 상세 페이지에서는 검색어를 알 수 없어
    조건 없는 화면(fallback)을 먼저 그리고, 브라우저에서 주소를 읽은 뒤 거른 화면으로 바뀝니다.
    목록 페이지(/products 등)는 요청마다 그려서 처음부터 거른 화면이 나옵니다. */
+import Localized from "@/components/Localized";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight } from "./icons";
@@ -99,101 +100,103 @@ export default function BlogLayout({ section, posts, cats, facets, active, query
   };
 
   return (
-    <div className="lv-container lv-blog" id="lv-blog">
-      <aside className="lv-side">
-        <div className="lv-side-head">
-          <span className="lv-eyebrow">{section.eyebrow}</span>
-          <h1>{title}</h1>
-          <p className="lv-cap" style={{ fontSize: 14 }}>
-            {section.desc}
-          </p>
-        </div>
-
-        {filterable && (
-          <Suspense fallback={<FilterChipsView cats={cats} facets={facets} query={startQuery} />}>
-            <FilterChips cats={cats} facets={facets} />
-          </Suspense>
-        )}
-
-        <Suspense fallback={<PostListView {...listProps} query={startQuery} />}>
-          <PostList {...listProps} filterable={filterable} />
-        </Suspense>
-
-        {s && (
-          <div className="lv-side-cta">
-            <b>{s.title}</b>
-            <span className="lv-cap">{s.text}</span>
-            <Btn href={s.href} small className="lv-self-start" size={15}>
-              {s.label}
-            </Btn>
+    <Localized>
+      <div className="lv-container lv-blog" id="lv-blog">
+        <aside className="lv-side">
+          <div className="lv-side-head">
+            <span className="lv-eyebrow">{section.eyebrow}</span>
+            <h1>{title}</h1>
+            <p className="lv-cap" style={{ fontSize: 14 }}>
+              {section.desc}
+            </p>
           </div>
-        )}
-      </aside>
 
-      {!active && (
-        <section className="lv-main lv-main--list" aria-labelledby="list-title">
-          <nav className="lv-crumb" aria-label="현재 위치">
-            <Link href="/">홈</Link>
-            <span aria-hidden="true">›</span>
-            <span>{section.crumbs || title}</span>
-          </nav>
-          <Suspense fallback={<CardListView {...cardProps} query={startQuery} />}>
-            <CardList {...cardProps} filterable={filterable} />
+          {filterable && (
+            <Suspense fallback={<FilterChipsView cats={cats} facets={facets} query={startQuery} />}>
+              <FilterChips cats={cats} facets={facets} />
+            </Suspense>
+          )}
+
+          <Suspense fallback={<PostListView {...listProps} query={startQuery} />}>
+            <PostList {...listProps} filterable={filterable} />
           </Suspense>
-        </section>
-      )}
 
-      {active && (
-        <section className="lv-main" aria-labelledby="post-title">
-          <nav className="lv-crumb" aria-label="현재 위치">
-            <Link href="/">홈</Link>
-            <span aria-hidden="true">›</span>
-            <Link href={page}>{section.crumbs || title}</Link>
-            <span aria-hidden="true">›</span>
-            <span>{active.cat}</span>
-          </nav>
-          <article className="lv-art">
-            <header className="lv-art-head">
-              <div className="lv-meta">
-                <span className="lv-tag">{active.cat}</span>
-                {active.badge && <span className="lv-tag lv-tag--sand">{active.badge}</span>}
-                {active.date && <span>{active.date}</span>}
-                {active.read && <span>{`· 읽는 시간 ${active.read}`}</span>}
-              </div>
-              <h1 id="post-title">{active.title}</h1>
-              {active.lead && <p className="lv-lead">{active.lead}</p>}
-            </header>
-            {active.body}
-            <nav className="lv-pn" aria-label="이전·다음 글">
-              {prev ? (
-                <PnLink href={`${page}/${encodeURIComponent(prev.id)}`}>
-                  <span className="lv-cap">{`← 이전 ${nextWord}`}</span>
-                  <b>{prev.title}</b>
-                </PnLink>
-              ) : (
-                <span />
-              )}
-              {next && (
-                <PnLink href={`${page}/${encodeURIComponent(next.id)}`} className="is-next">
-                  <span className="lv-cap">{`다음 ${nextWord} →`}</span>
-                  <b>{next.title}</b>
-                </PnLink>
-              )}
+          {s && (
+            <div className="lv-side-cta">
+              <b>{s.title}</b>
+              <span className="lv-cap">{s.text}</span>
+              <Btn href={s.href} small className="lv-self-start" size={15}>
+                {s.label}
+              </Btn>
+            </div>
+          )}
+        </aside>
+
+        {!active && (
+          <section className="lv-main lv-main--list" aria-labelledby="list-title">
+            <nav className="lv-crumb" aria-label="현재 위치">
+              <Link href="/">홈</Link>
+              <span aria-hidden="true">›</span>
+              <span>{section.crumbs || title}</span>
             </nav>
-            {c && (
-              <div className="lv-art-cta">
-                <div>
-                  <b>{c.title}</b>
-                  <span className="lv-cap">{c.text}</span>
+            <Suspense fallback={<CardListView {...cardProps} query={startQuery} />}>
+              <CardList {...cardProps} filterable={filterable} />
+            </Suspense>
+          </section>
+        )}
+
+        {active && (
+          <section className="lv-main" aria-labelledby="post-title">
+            <nav className="lv-crumb" aria-label="현재 위치">
+              <Link href="/">홈</Link>
+              <span aria-hidden="true">›</span>
+              <Link href={page}>{section.crumbs || title}</Link>
+              <span aria-hidden="true">›</span>
+              <span>{active.cat}</span>
+            </nav>
+            <article className="lv-art">
+              <header className="lv-art-head">
+                <div className="lv-meta">
+                  <span className="lv-tag">{active.cat}</span>
+                  {active.badge && <span className="lv-tag lv-tag--sand">{active.badge}</span>}
+                  {active.date && <span>{active.date}</span>}
+                  {active.read && <span>{`· 읽는 시간 ${active.read}`}</span>}
                 </div>
-                <Btn href={c.href} size={16}>
-                  {c.label}
-                </Btn>
-              </div>
-            )}
-          </article>
-        </section>
-      )}
-    </div>
+                <h1 id="post-title">{active.title}</h1>
+                {active.lead && <p className="lv-lead">{active.lead}</p>}
+              </header>
+              {active.body}
+              <nav className="lv-pn" aria-label="이전·다음 글">
+                {prev ? (
+                  <PnLink href={`${page}/${encodeURIComponent(prev.id)}`}>
+                    <span className="lv-cap">{`← 이전 ${nextWord}`}</span>
+                    <b>{prev.title}</b>
+                  </PnLink>
+                ) : (
+                  <span />
+                )}
+                {next && (
+                  <PnLink href={`${page}/${encodeURIComponent(next.id)}`} className="is-next">
+                    <span className="lv-cap">{`다음 ${nextWord} →`}</span>
+                    <b>{next.title}</b>
+                  </PnLink>
+                )}
+              </nav>
+              {c && (
+                <div className="lv-art-cta">
+                  <div>
+                    <b>{c.title}</b>
+                    <span className="lv-cap">{c.text}</span>
+                  </div>
+                  <Btn href={c.href} size={16}>
+                    {c.label}
+                  </Btn>
+                </div>
+              )}
+            </article>
+          </section>
+        )}
+      </div>
+    </Localized>
   );
 }

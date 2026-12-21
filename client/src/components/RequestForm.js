@@ -10,6 +10,7 @@
    - 서버로 보내지 않습니다(원본과 같음). 통과하면 접수 완료 화면만 보여 줍니다.
 
    왼쪽 안내(side)와 완료 화면(done)은 서버 컴포넌트가 그려서 넘깁니다. */
+import Localized from "@/components/Localized";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Upload } from "@/components/icons";
@@ -93,9 +94,11 @@ function validate(v) {
 function FieldError({ id, msg }) {
   if (!msg) return null;
   return (
-    <span className="lv-err" id={id}>
-      {msg}
-    </span>
+    <Localized>
+      <span className="lv-err" id={id}>
+        {msg}
+      </span>
+    </Localized>
   );
 }
 
@@ -138,168 +141,172 @@ export default function RequestForm({ side, done, sampleNote }) {
 
   if (sent) {
     return (
-      <div className="lv-container" id="lv-success">
-        {done}
-      </div>
+      <Localized>
+        <div className="lv-container" id="lv-success">
+          {done}
+        </div>
+      </Localized>
     );
   }
 
   return (
-    <div className="lv-container lv-req" id="lv-request">
-      {side}
-      <form className="lv-form" id="lv-form" noValidate onSubmit={submit}>
-        <div className="lv-form-step">
-          <span>01</span>
-          <div>
-            <b>사업 분야를 골라 주세요</b>
-            <span className="lv-cap">선택에 따라 필요한 질문이 나타납니다.</span>
+    <Localized>
+      <div className="lv-container lv-req" id="lv-request">
+        {side}
+        <form className="lv-form" id="lv-form" noValidate onSubmit={submit}>
+          <div className="lv-form-step">
+            <span>01</span>
+            <div>
+              <b>사업 분야를 골라 주세요</b>
+              <span className="lv-cap">선택에 따라 필요한 질문이 나타납니다.</span>
+            </div>
           </div>
-        </div>
-        <div className="lv-choice" role="radiogroup" aria-label="사업 분야">
-          {AREAS.map(a => {
-            const on = a.name === area;
-            return (
-              <button
-                key={a.name}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                className={on ? "is-on" : undefined}
-                onClick={() => setArea(a.name)}
-              >
-                <b>{a.name}</b>
-                <small>{a.desc}</small>
-              </button>
-            );
-          })}
-        </div>
+          <div className="lv-choice" role="radiogroup" aria-label="사업 분야">
+            {AREAS.map(a => {
+              const on = a.name === area;
+              return (
+                <button
+                  key={a.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={on ? "is-on" : undefined}
+                  onClick={() => setArea(a.name)}
+                >
+                  <b>{a.name}</b>
+                  <small>{a.desc}</small>
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="lv-form-step">
-          <span>02</span>
-          <div>
-            <b>상담 정보를 입력해 주세요</b>
-            <span className="lv-cap">별표(*)는 필수 항목입니다.</span>
+          <div className="lv-form-step">
+            <span>02</span>
+            <div>
+              <b>상담 정보를 입력해 주세요</b>
+              <span className="lv-cap">별표(*)는 필수 항목입니다.</span>
+            </div>
           </div>
-        </div>
-        <div className="lv-fields">
-          <label className="lv-field is-full">
-            <span>
-              문의 유형 <b aria-hidden="true">*</b>
-            </span>
-            <select value={values.kind} onChange={set("kind")}>
-              {KINDS.map(k => (
-                <option key={k}>{k}</option>
-              ))}
-            </select>
-          </label>
-          {values.kind === "샘플 테스트" && (
-            <div className="lv-note is-full" style={{ gridColumn: "1/-1" }}>
-              {sampleNote}
-            </div>
-          )}
-          {REQUIRED.map(f => (
-            <label key={f.key} className="lv-field">
+          <div className="lv-fields">
+            <label className="lv-field is-full">
               <span>
-                {f.label} <b aria-hidden="true">*</b>
+                문의 유형 <b aria-hidden="true">*</b>
               </span>
-              <input
-                name={f.key}
-                type={f.type}
-                placeholder={f.placeholder}
-                value={values[f.key]}
-                onChange={set(f.key)}
-                aria-required="true"
-                {...invalid(f.key)}
-              />
-              <FieldError id={`err-${f.key}`} msg={errors[f.key]} />
+              <select value={values.kind} onChange={set("kind")}>
+                {KINDS.map(k => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
             </label>
-          ))}
-          {/* 사업 분야별 추가 질문 */}
-          {EXTRA_FIELDS[area].map(([name, placeholder]) => {
-            const k = `${area}/${name}`;
-            return (
-              <label key={k} className="lv-field">
-                <span>{name}</span>
+            {values.kind === "샘플 테스트" && (
+              <div className="lv-note is-full" style={{ gridColumn: "1/-1" }}>
+                {sampleNote}
+              </div>
+            )}
+            {REQUIRED.map(f => (
+              <label key={f.key} className="lv-field">
+                <span>
+                  {f.label} <b aria-hidden="true">*</b>
+                </span>
                 <input
-                  type="text"
-                  placeholder={placeholder}
-                  value={extra[k] ?? ""}
-                  onChange={e => setExtra(x => ({ ...x, [k]: e.target.value }))}
+                  name={f.key}
+                  type={f.type}
+                  placeholder={f.placeholder}
+                  value={values[f.key]}
+                  onChange={set(f.key)}
+                  aria-required="true"
+                  {...invalid(f.key)}
                 />
+                <FieldError id={`err-${f.key}`} msg={errors[f.key]} />
               </label>
-            );
-          })}
-          <label className="lv-field is-full">
-            <span>
-              문의 내용 <b aria-hidden="true">*</b>
-            </span>
-            <textarea
-              name="message"
-              rows="5"
-              placeholder="현재 공정과 원하시는 결과를 자유롭게 적어 주세요."
-              value={values.message}
-              onChange={set("message")}
-              aria-required="true"
-              {...invalid("message")}
-            />
-            <FieldError id="err-message" msg={errors.message} />
-          </label>
-          <label className="lv-field is-full">
-            <span>
-              첨부파일 <small>선택 · 도면, 공정 사진, 사양서</small>
-            </span>
-            <div className="lv-upload">
-              <Upload size={20} hidden />
-              <span>파일을 선택하거나 여기에 끌어다 놓으세요</span>
-              <small>PDF, DWG, DOCX, XLSX, JPG</small>
-              <input type="file" multiple aria-label="첨부파일 선택" />
-            </div>
-          </label>
-        </div>
-        <div className="lv-privacy" id="privacy">
-          <table>
-            <tbody>
-              <tr>
-                <th>수집 항목</th>
-                <td>회사명, 담당자명, 이메일, 연락처, 문의 내용, 첨부파일</td>
-              </tr>
-              <tr>
-                <th>이용 목적</th>
-                <td>견적·상담 회신, 샘플 테스트 진행</td>
-              </tr>
-              <tr>
-                <th>보유 기간</th>
-                <td>상담 완료 후 [보유 기간 — 개인정보 처리방침 확정 후 기재]</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div className="lv-consent-wrap">
-          <label className="lv-consent">
-            <input
-              name="consent"
-              type="checkbox"
-              checked={values.consent}
-              onChange={set("consent")}
-              aria-required="true"
-              {...invalid("consent")}
-            />
-            <span>
-              개인정보 수집·이용에 동의합니다 <b style={{ color: "var(--warn)" }}>*</b>
-            </span>
-          </label>
-          <FieldError id="err-consent" msg={errors.consent} />
-        </div>
-        <div className="lv-form-actions">
-          <Link className="lv-btn lv-btn--line " href="/">
-            취소
-          </Link>
-          <button className="lv-btn lv-btn--dark" type="submit">
-            상담 신청 보내기
-            <ArrowRight size={16} />
-          </button>
-        </div>
-      </form>
-    </div>
+            ))}
+            {/* 사업 분야별 추가 질문 */}
+            {EXTRA_FIELDS[area].map(([name, placeholder]) => {
+              const k = `${area}/${name}`;
+              return (
+                <label key={k} className="lv-field">
+                  <span>{name}</span>
+                  <input
+                    type="text"
+                    placeholder={placeholder}
+                    value={extra[k] ?? ""}
+                    onChange={e => setExtra(x => ({ ...x, [k]: e.target.value }))}
+                  />
+                </label>
+              );
+            })}
+            <label className="lv-field is-full">
+              <span>
+                문의 내용 <b aria-hidden="true">*</b>
+              </span>
+              <textarea
+                name="message"
+                rows="5"
+                placeholder="현재 공정과 원하시는 결과를 자유롭게 적어 주세요."
+                value={values.message}
+                onChange={set("message")}
+                aria-required="true"
+                {...invalid("message")}
+              />
+              <FieldError id="err-message" msg={errors.message} />
+            </label>
+            <label className="lv-field is-full">
+              <span>
+                첨부파일 <small>선택 · 도면, 공정 사진, 사양서</small>
+              </span>
+              <div className="lv-upload">
+                <Upload size={20} hidden />
+                <span>파일을 선택하거나 여기에 끌어다 놓으세요</span>
+                <small>PDF, DWG, DOCX, XLSX, JPG</small>
+                <input type="file" multiple aria-label="첨부파일 선택" />
+              </div>
+            </label>
+          </div>
+          <div className="lv-privacy" id="privacy">
+            <table>
+              <tbody>
+                <tr>
+                  <th>수집 항목</th>
+                  <td>회사명, 담당자명, 이메일, 연락처, 문의 내용, 첨부파일</td>
+                </tr>
+                <tr>
+                  <th>이용 목적</th>
+                  <td>견적·상담 회신, 샘플 테스트 진행</td>
+                </tr>
+                <tr>
+                  <th>보유 기간</th>
+                  <td>상담 완료 후 [보유 기간 — 개인정보 처리방침 확정 후 기재]</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="lv-consent-wrap">
+            <label className="lv-consent">
+              <input
+                name="consent"
+                type="checkbox"
+                checked={values.consent}
+                onChange={set("consent")}
+                aria-required="true"
+                {...invalid("consent")}
+              />
+              <span>
+                개인정보 수집·이용에 동의합니다 <b style={{ color: "var(--warn)" }}>*</b>
+              </span>
+            </label>
+            <FieldError id="err-consent" msg={errors.consent} />
+          </div>
+          <div className="lv-form-actions">
+            <Link className="lv-btn lv-btn--line " href="/">
+              취소
+            </Link>
+            <button className="lv-btn lv-btn--dark" type="submit">
+              상담 신청 보내기
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        </form>
+      </div>
+    </Localized>
   );
 }

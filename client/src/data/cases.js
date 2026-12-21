@@ -7,6 +7,7 @@
 
    필드
    id(주소 /projects/id) · cat(분류) · badge(방식) · date · thumb(목록 사진) · title · result(결과 요약) · lead(본문 첫 문단)
+   homePhoto(선택, 목록과 상세의 실제 사진을 보존하기 위한 홈 전용 공정 예시 이미지)
    featured(선택, true 면 홈 "현장에서 검증된 적용사례"에 배열 순서대로 노출) · body(본문 JSX)
    값 규칙
    - 반드시 있어야 하는 항목인데 자료가 없으면 "[확인 필요]" 문자열을 넣습니다. 임의로 만들어 넣지 않습니다.
@@ -26,6 +27,7 @@ const cases = [
     badge: "Ar 대기압",
     date: "2026.09.30",
     thumb: "/images/case-nia-module.jpg",
+    homePhoto: { src: "/images/applications/nozzle.png", alt: "기판 표면을 처리하는 정밀 노즐" },
     title: "Ni/Au 도금 전처리 — 기판 양면 인라인 처리",
     result: "접촉각 92° → 24°",
     lead: "Cu 도금면의 젖음성이 낮아 Ni/Au 도금이 고르게 붙지 않던 문제를, 도금 라인 앞 대기압 플라즈마 모듈로 해결한 사례입니다.",
@@ -352,6 +354,7 @@ const cases = [
     badge: "N₂ DBD",
     date: "2026.08.19",
     thumb: "/images/case-oled-2.jpg",
+    homePhoto: { src: "/images/applications/conveyor.png", alt: "클린룸 인라인 장비의 이송 컨베이어" },
     title: "OLED TV 패널 공정 전처리 라인",
     result: "대면적 글라스 인라인 처리",
     lead: "대형 OLED TV 패널 글라스가 지나가는 컨베이어 위에 N₂ DBD 플라즈마를 설치해 폭 전체를 연속 처리합니다.",
@@ -556,6 +559,7 @@ const cases = [
     badge: "플라즈마 + 자동화",
     date: "2026.07.08",
     thumb: "/images/case-fpd.jpg",
+    homePhoto: { src: "/images/applications/rollers.png", alt: "표면 처리 장비의 스테인리스 롤러" },
     title: "FPD 박막 표면 활성화 장비",
     result: "연구·파일럿 라인용",
     lead: "평판 디스플레이 박막의 공정 조건을 잡는 연구·파일럿 라인용 표면 활성화 장비입니다.",

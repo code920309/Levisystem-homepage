@@ -9,6 +9,7 @@
    바깥 클릭과 Esc 는 메뉴가 열려 있을 때만 document 에 리스너를 붙였다가 닫히면 뗍니다.
    메뉴(nav)는 서버 쪽 SiteFrame 이 src/data/navigation.js 로 읽어서 넘겨 줍니다.
    전화번호는 헤더(데스크톱·모바일)에 두지 않고 푸터에만 둡니다. */
+import Localized from "@/components/Localized";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -52,99 +53,101 @@ export default function Header({ nav }) {
   const allNav = [...primaryNav, ...secondaryNav];
 
   return (
-    <header className="lv-header" ref={headerRef}>
-      <div className="lv-header-inner">
-        <Link href="/" className="lv-logo" aria-label="리바이시스템 홈" onClick={close}>
-          <img src="/images/levi-logo.png" alt="Levi system" />
-        </Link>
+    <Localized>
+      <header className="lv-header" ref={headerRef}>
+        <div className="lv-header-inner">
+          <Link href="/" className="lv-logo" aria-label="리바이시스템 홈" onClick={close}>
+            <img src="/images/levi-logo.png" alt="Levi system" />
+          </Link>
 
-        <nav className="lv-nav" aria-label="주요 메뉴">
-          {primaryNav.map(n => {
-            const cls = [
-              "lv-nav-item",
-              currentPage === n.page && "is-active",
-              openMenu === n.page && "is-open",
-            ]
-              .filter(Boolean)
-              .join(" ");
-            return (
-              <div
-                key={n.page}
-                className={cls}
-                onMouseEnter={() => setOpenMenu(n.page)}
-                onMouseLeave={() => closeIf(n.page)}
-                onFocus={() => setOpenMenu(n.page)}
-                onBlur={e => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) closeIf(n.page);
-                }}
-              >
-                <Link href={n.href} onClick={close}>
-                  {en ? n.en : n.label}
-                  <ChevronDown size={14} hidden />
-                </Link>
-                <div className="lv-drop">
-                  {n.sub.map(([label, href]) => (
-                    <Link key={href} href={href} onClick={close}>
-                      {label}
-                    </Link>
-                  ))}
+          <nav className="lv-nav" aria-label="주요 메뉴">
+            {primaryNav.map(n => {
+              const cls = [
+                "lv-nav-item",
+                currentPage === n.page && "is-active",
+                openMenu === n.page && "is-open",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              return (
+                <div
+                  key={n.page}
+                  className={cls}
+                  onMouseEnter={() => setOpenMenu(n.page)}
+                  onMouseLeave={() => closeIf(n.page)}
+                  onFocus={() => setOpenMenu(n.page)}
+                  onBlur={e => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) closeIf(n.page);
+                  }}
+                >
+                  <Link href={n.href} onClick={close}>
+                    {en ? n.en : n.label}
+                    <ChevronDown size={14} hidden />
+                  </Link>
+                  <div className="lv-drop">
+                    {n.sub.map(([label, href]) => (
+                      <Link key={href} href={href} onClick={close}>
+                        {label}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </nav>
+              );
+            })}
+          </nav>
 
-        <div className="lv-header-end">
-          <nav className="lv-subnav" aria-label="회사 정보">
-            {secondaryNav.map(n => (
-              <Link
-                key={n.page}
-                href={n.href}
-                className={currentPage === n.page ? "is-active" : undefined}
-              >
+          <div className="lv-header-end">
+            <nav className="lv-subnav" aria-label="회사 정보">
+              {secondaryNav.map(n => (
+                <Link
+                  key={n.page}
+                  href={n.href}
+                  className={currentPage === n.page ? "is-active" : undefined}
+                >
+                  {en ? n.en : n.label}
+                </Link>
+              ))}
+            </nav>
+            <span className="lv-divider" aria-hidden="true" />
+            <button
+              className="lv-lang"
+              type="button"
+              aria-label={en ? "Switch to Korean" : "영어로 전환"}
+              onClick={() => setLang(en ? "KR" : "EN")}
+            >
+              <Globe2 size={14} hidden />
+              <b>{en ? "KR" : "EN"}</b>
+            </button>
+            <Link href="/request" className="lv-btn lv-btn--dark lv-btn--sm">
+              {en ? "Contact" : "견적·상담 신청"}
+              <ArrowRight size={15} hidden />
+            </Link>
+            <button
+              className="lv-menu-btn"
+              type="button"
+              aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
+              aria-expanded={mobileOpen}
+              onClick={() => setOpenMenu(mobileOpen ? null : "mobile")}
+            >
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <nav className="lv-mobile" aria-label="모바일 메뉴">
+            {allNav.map(n => (
+              <Link key={n.page} href={n.href} onClick={close}>
                 {en ? n.en : n.label}
               </Link>
             ))}
-          </nav>
-          <span className="lv-divider" aria-hidden="true" />
-          <button
-            className="lv-lang"
-            type="button"
-            aria-label="언어 전환"
-            onClick={() => setLang(en ? "KR" : "EN")}
-          >
-            <Globe2 size={14} hidden />
-            <b>{lang}</b>
-          </button>
-          <Link href="/request" className="lv-btn lv-btn--dark lv-btn--sm">
-            {en ? "Contact" : "견적·상담 신청"}
-            <ArrowRight size={15} hidden />
-          </Link>
-          <button
-            className="lv-menu-btn"
-            type="button"
-            aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
-            aria-expanded={mobileOpen}
-            onClick={() => setOpenMenu(mobileOpen ? null : "mobile")}
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {mobileOpen && (
-        <nav className="lv-mobile" aria-label="모바일 메뉴">
-          {allNav.map(n => (
-            <Link key={n.page} href={n.href} onClick={close}>
-              {en ? n.en : n.label}
+            <Link href="/request" className="lv-btn lv-btn--dark" onClick={close}>
+              견적·상담 신청
+              <ArrowRight size={16} />
             </Link>
-          ))}
-          <Link href="/request" className="lv-btn lv-btn--dark" onClick={close}>
-            견적·상담 신청
-            <ArrowRight size={16} />
-          </Link>
-        </nav>
-      )}
-    </header>
+          </nav>
+        )}
+      </header>
+    </Localized>
   );
 }

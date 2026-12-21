@@ -6,6 +6,7 @@
      주소를 공유하면 같은 결과가 보입니다.
    - 카드 링크에도 지금 조건을 붙여서(/projects/id?cat=…) 상세의 왼쪽 목록·이전/다음 글이 같은 조건을 이어 갑니다.
    items 에는 카드에 필요한 값만 담겨 옵니다(본문 JSX 는 오지 않음). 모양은 BlogLayout 의 cardProps 참고. */
+import Localized from "@/components/Localized";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ALL, QUERY_KEYS, filterItems, readQuery, toQueryString } from "@/lib/filters";
@@ -19,41 +20,43 @@ export function CardListView({ items, page, title, emptyText, query }) {
   const href = id => `${page}/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`;
 
   return (
-    <div className="lv-cardlist">
-      <header className="lv-cardlist-head">
-        <h2 id="list-title">{heading}</h2>
-        <span className="lv-cardlist-count" aria-live="polite">
-          {`${list.length}건`}
-        </span>
-      </header>
+    <Localized>
+      <div className="lv-cardlist">
+        <header className="lv-cardlist-head">
+          <h2 id="list-title">{heading}</h2>
+          <span className="lv-cardlist-count" aria-live="polite">
+            {`${list.length}건`}
+          </span>
+        </header>
 
-      {list.length === 0 ? (
-        <div className="lv-cardlist-empty">
-          <p>{emptyText}</p>
-          <Link href={page} scroll={false} className="lv-btn lv-btn--line lv-btn--sm">
-            전체 보기
-          </Link>
-        </div>
-      ) : (
-        <ul className="lv-cards" aria-label={`${title} 목록`}>
-          {list.map(p => (
-            <li key={p.id}>
-              <Link href={href(p.id)} className="lv-card">
-                <span className="lv-card-img">
-                  {p.thumb && <img src={p.thumb} alt="" loading="lazy" />}
-                </span>
-                <span className="lv-card-body">
-                  <span className="lv-card-cat">{p.cat}</span>
-                  <h2 className="lv-card-title">{p.title}</h2>
-                  {p.summary && <p className="lv-card-sum">{p.summary}</p>}
-                  {p.key && <span className="lv-card-key">{p.key}</span>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        {list.length === 0 ? (
+          <div className="lv-cardlist-empty">
+            <p>{emptyText}</p>
+            <Link href={page} scroll={false} className="lv-btn lv-btn--line lv-btn--sm">
+              전체 보기
+            </Link>
+          </div>
+        ) : (
+          <ul className="lv-cards" aria-label={`${title} 목록`}>
+            {list.map(p => (
+              <li key={p.id}>
+                <Link href={href(p.id)} className="lv-card">
+                  <span className="lv-card-img">
+                    {p.thumb && <img src={p.thumb} alt="" loading="lazy" />}
+                  </span>
+                  <span className="lv-card-body">
+                    <span className="lv-card-cat">{p.cat}</span>
+                    <h2 className="lv-card-title">{p.title}</h2>
+                    {p.summary && <p className="lv-card-sum">{p.summary}</p>}
+                    {p.key && <span className="lv-card-key">{p.key}</span>}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Localized>
   );
 }
 

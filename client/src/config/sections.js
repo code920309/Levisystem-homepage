@@ -30,7 +30,7 @@ const sections = {
   },
   projects: {
     base: "projects",
-    eyebrow: "Projects · Reference",
+    eyebrow: "Applications · Reference",
     title: "적용사례",
     crumbs: "적용사례",
     nextWord: "사례",

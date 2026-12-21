@@ -8,11 +8,13 @@ import { useSyncExternalStore } from "react";
 const LANG_KEY = "lv-lang";
 const EVENT = "lv:lang";
 
+let fallback = "KR";
+
 function read() {
   try {
-    return localStorage.getItem(LANG_KEY) === "EN" ? "EN" : "KR";
+    return (localStorage.getItem(LANG_KEY) ?? fallback) === "EN" ? "EN" : "KR";
   } catch {
-    return "KR";
+    return fallback;
   }
 }
 
@@ -26,10 +28,11 @@ function subscribe(onChange) {
 }
 
 export function setLang(lang) {
+  fallback = lang;
   try {
     localStorage.setItem(LANG_KEY, lang);
   } catch {
-    /* 저장 불가 환경은 무시 */
+    /* 저장이 차단된 경우에도 현재 탭에서는 언어 전환을 유지합니다. */
   }
   window.dispatchEvent(new Event(EVENT));
 }

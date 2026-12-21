@@ -15,7 +15,7 @@ import { getTechCategories } from "./tech";
 /* 핵심(제품·사례·기술) — 드롭다운 있음. getCategories 가 드롭다운 항목의 출처 */
 const primary = [
   { label: "주요제품", en: "Products", page: "products", href: "/products", getCategories: getProductCategories },
-  { label: "적용사례", en: "Projects", page: "projects", href: "/projects", getCategories: getCaseCategories },
+  { label: "적용사례", en: "Applications", page: "projects", href: "/projects", getCategories: getCaseCategories },
   { label: "최신기술", en: "Technology", page: "technology", href: "/technology", getCategories: getTechCategories },
 ];
 
@@ -25,10 +25,9 @@ const secondary = [
   { label: "뉴스·자료", en: "News", page: "news", href: "/news" },
 ];
 
-/** 분류 이름 → 목록 주소. "전체"는 검색어 없는 목록 주소 (필터 칩이 만드는 주소와 같은 규칙) */
+/** 상위 메뉴가 필터 없는 전체 목록으로 연결되므로 드롭다운에는 개별 분류만 표시합니다. */
 function categoryHref(base, cat) {
-  const qs = toQueryString({ cat });
-  return qs ? `${base}?${qs}` : base;
+  return `${base}?${toQueryString({ cat })}`;
 }
 
 /** 상단 메뉴 { primary, secondary }. primary[].sub = [[라벨, 주소], …] (분류 칩과 같은 순서·이름) */
@@ -36,7 +35,7 @@ export async function getNavigation() {
   const withSub = await Promise.all(
     primary.map(async ({ getCategories, ...n }) => {
       const cats = await getCategories();
-      return { ...n, sub: cats.map(cat => [cat, categoryHref(n.href, cat === ALL ? null : cat)]) };
+      return { ...n, sub: cats.filter(cat => cat !== ALL).map(cat => [cat, categoryHref(n.href, cat)]) };
     })
   );
   return { primary: withSub, secondary: structuredClone(secondary) };

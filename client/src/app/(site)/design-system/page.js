@@ -1,4 +1,5 @@
 /* 디자인 시스템 안내 (원본: kkk/design-system.html 의 <main> 안쪽) — 내부 참고용이라 검색 노출을 막았습니다. */
+import Localized from "@/components/Localized";
 import Link from "next/link";
 
 export const metadata = {
@@ -13,7 +14,7 @@ export const metadata = {
 
 export default function DesignSystemPage() {
   return (
-    <>
+    <Localized>
       <div className="design-system">
         <section className="page-intro container">
           <div className="eyebrow">
@@ -229,6 +230,6 @@ export default function DesignSystemPage() {
           </div>
         </div>
       </div>
-    </>
+    </Localized>
   );
 }

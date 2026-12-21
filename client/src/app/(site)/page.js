@@ -1,6 +1,11 @@
 /* 홈 (원본: kkk/index.html 의 <main> 안쪽)
    적용사례 카드·고객사·뉴스 카드·연락처는 src/data/ 함수로 읽습니다.
-   히어로·사업 분야·적용 공정·원리 그림은 홈 화면 문구라 이 파일에 둡니다. */
+   사업 분야·적용 공정·원리 설명은 홈 화면 문구라 이 파일에 둡니다. */
+import { ArrowRight } from "@/components/icons";
+import HeroCarousel from "@/components/HeroCarousel";
+import HomeReveal from "@/components/HomeReveal";
+import { heroSlides } from "@/data/heroSlides";
+import Image from "next/image";
 import Link from "next/link";
 import { getCases } from "@/data/cases";
 import { getCompany, getCustomers } from "@/data/company";
@@ -18,6 +23,33 @@ export const metadata = {
 const HOME_POSTS = 2;
 const HOME_CUSTOMERS = 15;
 
+/* 1·2·3열 카드 폭에 맞는 이미지를 내려받아 원본 사진 세 장의 전송량을 줄입니다. */
+function HomeCardPhoto({ src, alt }) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={1448}
+      height={1086}
+      sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1320px) 33vw, 406px"
+      style={{ height: "auto" }}
+    />
+  );
+}
+
+/* 원본 폭이 다른 두 사진을 같은 비율의 칸에 맞춰 각도 표기를 자르지 않고 나란히 비교합니다. */
+function ContactAnglePhoto({ src, alt, width }) {
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={704}
+      sizes="(max-width: 520px) 100vw, (max-width: 1023px) 50vw, 280px"
+    />
+  );
+}
+
 export default async function HomePage() {
   const [featuredCases, posts, customers, company] = await Promise.all([
     getCases({ featured: true }),
@@ -28,58 +60,38 @@ export default async function HomePage() {
   const latestPosts = posts.slice(0, HOME_POSTS);
 
   return (
-    <>
+    <HomeReveal>
       <section className="lv-hero">
         <div className="lv-container">
-          <div className="lv-hero-grid">
-            <div>
-              <span className="lv-eyebrow">Plasma surface treatment · FA system</span>
-              <h1>
-                공정에 맞춰 설계하는
-                <br />
-                플라즈마 표면처리 설비
-              </h1>
-              <p className="lv-lead">
-                리바이시스템은 대기압·진공 플라즈마 소스부터 이송·제어 자동화까지 직접 설계하고
-                제작합니다. 반도체 패키징, 디스플레이, PCB·FPCB 라인에 맞는 장비를 공급합니다.
-              </p>
-              <div className="lv-hero-actions">
-                <Link href="/request" className="lv-btn lv-btn--dark ">
-                  <span data-en="Request a quote">견적·샘플 테스트 문의</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lucide lucide-arrow-right"
-                  >
-                    <path d="M5 12h14" />
-                    <path d="m12 5 7 7-7 7" />
-                  </svg>
-                </Link>
-                <Link href="/projects" className="lv-btn lv-btn--line ">
-                  <span data-en="View projects">적용사례 보기</span>
-                </Link>
-              </div>
-              <p className="lv-cap">
-                샘플을 보내주시면 플라즈마 처리 후 접촉각 측정 결과를 보내드립니다.
-              </p>
+          <h1 className="lv-hero-title">공정에 맞춰 설계하는 플라즈마 표면처리 설비</h1>
+          <HeroCarousel slides={heroSlides} />
+          <div className="lv-hero-links">
+            <div className="lv-hero-actions">
+              <Link href="/request" className="lv-btn lv-btn--dark ">
+                <span data-en="Request a quote">견적·샘플 테스트 문의</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="lucide lucide-arrow-right"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </Link>
+              <Link href="/projects" className="lv-btn lv-btn--line ">
+                <span data-en="View applications">적용사례 보기</span>
+              </Link>
             </div>
-            <div className="lv-hero-photo">
-              <img src="/images/hero-chamber.jpg" alt="플라즈마 방전 중인 처리 챔버" />
-              <div className="lv-hero-note">
-                <img src="/images/hero-linehead.jpg" alt="대기압 RF 라인 플라즈마 헤드" />
-                <p className="lv-cap">
-                  실제 납품 장비 사진입니다. 위는 플라즈마 챔버 방전, 왼쪽은 대기압 RF 라인 플라즈마
-                  헤드입니다.
-                </p>
-              </div>
-            </div>
+            <p className="lv-cap">
+              샘플을 보내주시면 플라즈마 처리 후 접촉각 측정 결과를 보내드립니다.
+            </p>
           </div>
           <div className="lv-stats">
             <div>
@@ -117,13 +129,13 @@ export default async function HomePage() {
           </div>
           <div className="lv-biz-grid">
             <Link href="/products?cat=플라즈마 시스템" className="lv-biz-card">
-              <img src="/images/prod-ar-conveyor.jpg" alt="" loading="lazy" />
+              <HomeCardPhoto src="/images/business/plasma.png" alt="정밀 이송 트랙 위의 원뿔형 금속 헤드" />
               <div>
-                <span className="lv-mono" style={{ fontSize: "12px", color: "var(--accent)" }}>
+                <span className="lv-mono">
                   01 · PLASMA SYSTEMS
                 </span>
                 <h3>플라즈마 시스템</h3>
-                <p className="lv-p" style={{ fontSize: "15px" }}>
+                <p className="lv-p">
                   Ar·N₂·Air 대기압 플라즈마와 진공 플라즈마로 세정, 표면 활성화, 접착력 개선 공정을
                   처리합니다.
                 </p>
@@ -154,13 +166,13 @@ export default async function HomePage() {
               </div>
             </Link>
             <Link href="/products?cat=바이오 시스템" className="lv-biz-card">
-              <img src="/images/dev-labchip.jpg" alt="" loading="lazy" />
+              <HomeCardPhoto src="/images/business/bio.png" alt="시약 용기 위에 정렬된 자동 분주 노즐" />
               <div>
-                <span className="lv-mono" style={{ fontSize: "12px", color: "var(--accent)" }}>
+                <span className="lv-mono">
                   02 · BIO SYSTEMS
                 </span>
                 <h3>바이오 시스템</h3>
-                <p className="lv-p" style={{ fontSize: "15px" }}>
+                <p className="lv-p">
                   진단시약 자동화, 레이저 실링, 비드 디스펜서와 Lab on a Chip 표면 개질 설비를
                   만듭니다.
                 </p>
@@ -190,13 +202,13 @@ export default async function HomePage() {
               </div>
             </Link>
             <Link href="/products?cat=생산자동화 시스템" className="lv-biz-card">
-              <img src="/images/fa-machine.jpg" alt="" loading="lazy" />
+              <HomeCardPhoto src="/images/business/automation.png" alt="클린룸 정밀 장비의 이송 스테이지와 구동 모터" />
               <div>
-                <span className="lv-mono" style={{ fontSize: "12px", color: "var(--accent)" }}>
+                <span className="lv-mono">
                   03 · PRODUCTION AUTOMATION
                 </span>
                 <h3>생산자동화 시스템</h3>
-                <p className="lv-p" style={{ fontSize: "15px" }}>
+                <p className="lv-p">
                   3D CAD 기구설계와 PLC·HMI 제어설계로 이송·로봇·디스펜서 설비를 주문 제작합니다.
                 </p>
                 <div className="lv-tags">
@@ -340,7 +352,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <section className="lv-section lv-section--stone">
+      <section className="lv-section lv-section--stone lv-technology">
         <div className="lv-container lv-split">
           <div>
             <span className="lv-eyebrow">Technology</span>
@@ -387,113 +399,29 @@ export default async function HomePage() {
               </svg>
             </Link>
           </div>
-          <div
-            style={{
-              background: "#fff",
-              borderRadius: "24px",
-              padding: "clamp(24px,3vw,40px)",
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(min(200px,100%),1fr))",
-              gap: "32px",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <svg
-                viewBox="0 0 320 170"
-                role="img"
-                aria-label="처리 전 물방울. 접촉각 90도 이상으로 둥글게 맺힘"
-              >
-                <rect x="10" y="126" width="300" height="20" rx="3" fill="#E3DDD1" />
-                <rect x="10" y="121" width="300" height="6" fill="#C9BFAE" />
-                <g fill="#B89F6E">
-                  <circle cx="40" cy="119" r="2.2" />
-                  <circle cx="66" cy="119" r="1.8" />
-                  <circle cx="250" cy="119" r="2.2" />
-                  <circle cx="282" cy="119" r="1.8" />
-                </g>
-                <path
-                  d="M112 121 C86 121 88 38 160 38 C232 38 234 121 208 121 Z"
-                  fill="#D6E4F1"
-                  stroke="#1F5E99"
-                  strokeWidth="1.8"
-                />
-                <path
-                  d="M128 58 C136 50 146 48 154 48"
-                  stroke="#fff"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path d="M208 121 L262 121" stroke="#1F2421" strokeWidth="1.3" />
-                <path
-                  d="M208 121 L234 60"
-                  stroke="#1F2421"
-                  strokeWidth="1.3"
-                  strokeDasharray="3 3"
-                />
-                <path
-                  d="M238 121 A30 30 0 0 0 220 94"
-                  stroke="#1F2421"
-                  strokeWidth="1.3"
-                  fill="none"
-                />
-                <text
-                  x="246"
-                  y="102"
-                  fontSize="13"
-                  fill="#1F2421"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  θ &gt; 90°
-                </text>
-              </svg>
-              <span className="lv-mono" style={{ fontSize: "12px", color: "#6B6F69" }}>
+          <div className="lv-angle-comparison">
+            <div>
+              <ContactAnglePhoto
+                src="/images/contact-angle-before.png"
+                alt="처리 전 표면에 둥글게 맺힌 물방울, 접촉각 90도 초과"
+                width={1437}
+              />
+              <span className="lv-mono">
                 BEFORE
               </span>
-              <b style={{ fontSize: "17px" }}>처리 전 · 90° 이상</b>
+              <b>처리 전 · 90° 초과</b>
               <span className="lv-cap">오염물 때문에 물을 밀어내는 소수성 표면</span>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <svg
-                viewBox="0 0 320 170"
-                role="img"
-                aria-label="처리 후 물방울. 접촉각 5도 이하로 얇게 퍼짐"
-              >
-                <rect x="10" y="126" width="300" height="20" rx="3" fill="#E3DDD1" />
-                <rect x="10" y="121" width="300" height="6" fill="#C9BFAE" />
-                <path
-                  d="M36 121 C80 108 236 108 280 121 Z"
-                  fill="#D6E4F1"
-                  stroke="#1F5E99"
-                  strokeWidth="1.8"
-                />
-                <path d="M280 121 L306 121" stroke="#1F2421" strokeWidth="1.3" />
-                <g fill="#7B6CF0" opacity=".6">
-                  <circle cx="60" cy="56" r="3.2" />
-                  <circle cx="104" cy="40" r="2.6" />
-                  <circle cx="150" cy="60" r="3.2" />
-                  <circle cx="198" cy="42" r="2.6" />
-                  <circle cx="246" cy="58" r="3.2" />
-                </g>
-                <g stroke="#7B6CF0" strokeWidth="1.3" opacity=".6" strokeDasharray="2 4">
-                  <path d="M60 64 L60 100" />
-                  <path d="M150 68 L150 102" />
-                  <path d="M246 66 L246 100" />
-                </g>
-                <text
-                  x="222"
-                  y="100"
-                  fontSize="13"
-                  fill="#1F5E99"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-                >
-                  θ ≤ 5°
-                </text>
-              </svg>
-              <span className="lv-mono" style={{ fontSize: "12px", color: "var(--accent)" }}>
+            <div>
+              <ContactAnglePhoto
+                src="/images/contact-angle-after.png"
+                alt="처리 후 표면에 얇게 퍼진 물방울, 접촉각 5도 이하"
+                width={1457}
+              />
+              <span className="lv-mono">
                 AFTER
               </span>
-              <b style={{ fontSize: "17px" }}>처리 후 · 5° 이하</b>
+              <b>처리 후 · 5° 이하</b>
               <span className="lv-cap">라디칼이 표면을 활성화해 물이 고르게 퍼짐</span>
             </div>
           </div>
@@ -503,49 +431,42 @@ export default async function HomePage() {
         <div className="lv-container">
           <div className="lv-section-head">
             <div>
-              <span className="lv-eyebrow">Selected projects</span>
+              <span className="lv-eyebrow">Selected applications</span>
               <h2 className="lv-h2">현장에서 검증된 적용사례</h2>
             </div>
             <Link href="/projects" className="lv-btn lv-btn--line ">
-              적용사례 전체보기
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-arrow-right"
-              >
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
+              적용사례 전체보기 <ArrowRight size={16} hidden />
             </Link>
           </div>
           <div className="lv-case-grid">
             {featuredCases.map(c => (
               <Link key={c.id} href={`/projects/${c.id}`} className="lv-case-card">
-                <img src={c.thumb} alt="" loading="lazy" />
-                <span className="lv-meta-row">
-                  <span>{c.cat}</span>
-                  {c.badge && <span>{`· ${c.badge}`}</span>}
-                </span>
-                <h3>{c.title}</h3>
-                <span className="lv-result">{c.result}</span>{" "}
+                <HomeCardPhoto src={c.homePhoto?.src ?? c.thumb} alt={c.homePhoto?.alt ?? ""} />
+                <div className="lv-case-content">
+                  <span className="lv-meta-row">
+                    <span>{c.cat}</span>
+                    {c.badge && <span>{c.badge}</span>}
+                  </span>
+                  <h3>{c.title}</h3>
+                  <span className="lv-result">
+                    {c.result}
+                    <ArrowRight size={18} hidden />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
+          <p className="lv-cap lv-case-note">
+            이미지는 공정 예시입니다. 실제 현장 사진은 각 적용사례에서 확인하실 수 있습니다.
+          </p>
         </div>
       </section>
-      <section className="lv-section lv-section--stone" style={{ padding: "80px 0" }}>
+      <section className="lv-section lv-section--stone lv-home-customers">
         <div className="lv-container">
           <div className="lv-section-head">
             <div>
               <span className="lv-eyebrow">Customers</span>
-              <h2 className="lv-h2" style={{ fontSize: "26px" }}>
+              <h2 className="lv-h2">
                 {`${customers.length}개 기업·연구기관에 플라즈마 설비를 구축했습니다`}
               </h2>
             </div>
@@ -603,7 +524,7 @@ export default async function HomePage() {
               rel="noreferrer"
               className="lv-news-card lv-news-card--dark"
             >
-              <span className="lv-meta" style={{ color: "#C9C3B7" }}>
+              <span className="lv-meta">
                 {`YOUTUBE · ${company.youtube.split("/").pop()}`}
               </span>
               <h3>장비가 실제로 돌아가는 모습을 영상으로 확인하세요</h3>
@@ -614,10 +535,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      <section className="lv-container" style={{ paddingBottom: "96px" }}>
+      <section className="lv-container lv-home-contact">
         <div className="lv-cta-band">
           <div>
-            <h2 className="lv-h2" style={{ fontSize: "clamp(26px,3vw,34px)" }}>
+            <h2 className="lv-h2">
               우리 공정에도 적용될까요?
             </h2>
             <p className="lv-p">
@@ -649,12 +570,12 @@ export default async function HomePage() {
                 맞춤 설비 상담
               </Link>
             </div>
-            <span className="lv-mono" style={{ fontSize: "14px", color: "var(--body)" }}>
+            <span className="lv-mono">
               {`TEL ${company.tel} · ${company.email}`}
             </span>
           </div>
         </div>
       </section>
-    </>
+    </HomeReveal>
   );
 }

@@ -5345,7 +5345,7 @@ select:focus-visible {
   --lv-header-h: 88px
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
   :root {
     --lv-logo-h: 34px;
     --lv-header-h: 72px
@@ -5519,7 +5519,7 @@ select:focus-visible {
   }
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
 
   .lv-nav,
   .lv-header-end .lv-btn {
@@ -5551,7 +5551,7 @@ select:focus-visible {
   }
 }
 
-@media (max-width:640px) {
+@media (max-width:767px) {
 
   .lv-container,
   .lv-header-inner {
@@ -5602,127 +5602,381 @@ select:focus-visible {
   color: var(--muted)
 }
 
+/* ---------- Home ----------
+   홈 구역 안에서만 색과 글자 굵기를 조정해 다른 페이지의 공통 버튼과 제목은 유지합니다. */
+/* 기존 배치와 카드 호버 효과를 유지하도록 위치 이동은 translate 속성으로만 처리합니다. */
+@keyframes lv-fade-up {
+  from { opacity: 0; translate: 0 clamp(30px, 5vw, 72px) }
+  to { opacity: 1; translate: 0 0 }
+}
+
+/* 키보드 이동, 인쇄, 동작 줄이기 환경에서는 내용이 즉시 보이도록 합니다. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lv-home-reveal [data-reveal="waiting"]:not(:focus-within) {
+    opacity: 0
+  }
+
+  .lv-home-reveal [data-reveal="visible"]:not(:focus-within) {
+    animation: lv-fade-up 1.6s cubic-bezier(.37, 0, .63, 1)
+  }
+}
+
+.lv-hero, .lv-section, .lv-home-contact {
+  --ink: #0b203c;
+  --body: #3c5069;
+  --muted: #526880;
+  --accent: #075fc0;
+  --stone: #f3f7fc;
+  --line: #d8e2ee;
+  --home-radius: 14px;
+  --home-shadow: 0 12px 32px rgb(18 54 94 / 8%);
+  color: var(--ink);
+  letter-spacing: -.015em
+}
+
+:is(.lv-hero, .lv-section, .lv-home-contact) .lv-btn {
+  border-radius: 8px;
+  font-weight: 650;
+  letter-spacing: -.02em
+}
+
+.lv-hero .lv-btn--dark {
+  background: var(--accent);
+  box-shadow: 0 5px 14px rgb(7 95 192 / 18%)
+}
+
+.lv-hero .lv-btn--dark:hover {
+  background: var(--accent-dark)
+}
+
 .lv-section {
-  padding: 96px 0
+  padding-block: clamp(60px, 7vw, 104px)
 }
 
 .lv-section--stone {
-  background: var(--stone);
-  border-top: 1px solid var(--line2);
-  border-bottom: 1px solid var(--line2)
+  background: var(--stone)
+}
+
+.lv-section .lv-eyebrow {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: .11em
+}
+
+.lv-section .lv-eyebrow::before {
+  width: 23px;
+  height: 3px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--accent) 70%, transparent 70% 80%, #15856f 80%)
+}
+
+.lv-section .lv-h2, .lv-home-contact .lv-h2 {
+  font-size: clamp(28px, 3.1vw, 44px);
+  line-height: 1.25;
+  font-weight: 730;
+  letter-spacing: -.045em;
+  text-wrap: balance
 }
 
 .lv-section-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px 40px;
+  gap: 18px 40px;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 40px
+  margin-bottom: clamp(24px, 3vw, 42px)
 }
 
 .lv-section-head>div {
   display: flex;
   flex-direction: column;
-  gap: 14px
+  gap: 10px
 }
 
 .lv-section-head p {
-  max-width: 520px
+  max-width: 520px;
+  text-wrap: pretty
 }
 
-/* ---------- Home ---------- */
 .lv-hero {
-  padding: 64px 0 48px
+  isolation: isolate;
+  text-align: center;
+  padding: clamp(12px, 1.5vw, 24px) 0 clamp(32px, 4vw, 60px);
+  background: radial-gradient(ellipse at 75% 26%, #e7f3ff, transparent 47%),
+              linear-gradient(165deg, #f6faff, #fff 48%)
 }
 
-.lv-hero-grid {
+/* 장비 주위의 점무늬를 가장자리로 제한해 원본 배너 속 문구가 또렷하게 보이도록 합니다. */
+.lv-hero>.lv-container {
+  position: relative
+}
+
+.lv-hero>.lv-container::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 28%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(#b9d0e7 .85px, transparent 1px) 0 0 / 16px 16px;
+  mask-image: radial-gradient(ellipse 26% 72% at right 42%, #0009, transparent),
+              radial-gradient(ellipse 18% 50% at left 60%, #0005, transparent)
+}
+
+.lv-hero-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%)
+}
+
+.lv-carousel {
+  position: relative;
+  max-width: 1120px;
+  margin-inline: auto
+}
+
+/* 동일한 16:9 칸에 원본을 겹쳐 글자와 장비가 잘리지 않고 전환 시 높이가 유지됩니다. */
+.lv-slides {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 56px;
-  align-items: center
+  grid-template-columns: minmax(0, 1fr);
+  width: calc(100% - 112px);
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom
 }
 
-.lv-hero h1 {
-  font-size: clamp(34px, 4vw, 54px);
-  line-height: 1.22;
-  font-weight: 650;
+.lv-hero-photo {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  transition: opacity .45s, transform .45s
+}
+
+.lv-hero-photo[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateX(4%);
+  pointer-events: none
+}
+
+/* 영어판은 원본에서 장비 영역만 보여주고, 문구는 읽기 쉬운 크기의 텍스트로 표시합니다. */
+.lv-slide-en {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  text-align: left;
+  transition: opacity .45s, transform .45s
+}
+
+.lv-slide-en[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateX(4%);
+  pointer-events: none;
+  user-select: none
+}
+
+.lv-slide-en strong {
+  display: block;
+  font-size: clamp(28px, 3.5vw, 50px);
   letter-spacing: -.035em;
-  margin: 22px 0;
-  text-wrap: balance
+  line-height: 1.12
 }
 
-.lv-hero .lv-lead {
-  max-width: 540px
+.lv-slide-en p {
+  margin-top: 18px;
+  color: var(--body);
+  font-size: clamp(16px, 1.4vw, 20px)
+}
+
+.lv-slide-machine {
+  width: 100%;
+  max-width: 100%;
+  justify-self: center;
+  overflow: hidden;
+  position: relative
+}
+
+.lv-slide-machine img {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: auto;
+  max-width: none
+}
+
+html[lang="en"] .lv-site {
+  word-break: normal
+}
+
+html[lang="en"] .lv-drop {
+  min-width: 250px
+}
+
+html[lang="en"] .lv-nav {
+  gap: 20px
+}
+
+html[lang="en"] .lv-site .lv-btn {
+  height: auto;
+  min-height: 48px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  padding-block: 10px
+}
+
+@media (max-width:767px) {
+  .lv-slide-en {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    gap: 12px
+  }
+
+  .lv-slide-en p {
+    font-size: 15px;
+    margin-top: 10px
+  }
+
+  .lv-slide-machine {
+    width: min(62vw, 250px)
+  }
+
+  html[lang="en"] .lv-hero-actions .lv-btn {
+    width: 100%
+  }
 }
 
 .lv-hero-actions {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 32px 0 16px
+  margin: 16px 0 10px
 }
 
-.lv-hero-photo {
+.lv-hero-links .lv-cap {
+  font-size: 14px;
+  text-wrap: balance
+}
+
+.lv-controls, .lv-dots {
   display: flex;
-  flex-direction: column;
-  gap: 14px
+  align-items: center;
+  justify-content: center
 }
 
-.lv-hero-photo>img {
-  width: 100%;
-  aspect-ratio: 16/10;
-  object-fit: cover;
-  border-radius: 24px;
-  background: var(--stone)
+.lv-controls {
+  margin-top: 8px;
+  gap: 10px;
+  font: 600 14px var(--mono);
+  font-variant-numeric: tabular-nums
 }
 
-.lv-hero-note {
-  display: flex;
-  gap: 14px;
-  align-items: center
+.lv-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--body);
+  cursor: pointer
 }
 
-.lv-hero-note img {
-  width: 132px;
-  height: 84px;
-  object-fit: cover;
-  border-radius: 14px;
-  flex-shrink: 0
+/* 사진 영역의 가운데에 화살표를 두고, 버튼 안의 아이콘만 작게 표시합니다. */
+.lv-prev, .lv-next {
+  position: absolute;
+  top: calc(50% - 26px);
+  transform: translateY(-50%)
 }
 
+.lv-prev { left: 0 }
+.lv-next { right: 0 }
+.lv-prev svg { transform: rotate(90deg) }
+.lv-next svg { transform: rotate(-90deg) }
+
+.lv-controls>button {
+  border-radius: 50%;
+  transition: background .2s, color .2s, box-shadow .2s
+}
+
+.lv-controls :is(.lv-prev, .lv-next) {
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px rgb(19 50 88 / 7%)
+}
+
+.lv-controls :is(.lv-prev, .lv-next) svg {
+  width: 24px;
+  height: 24px
+}
+
+.lv-controls>button:hover {
+  background: var(--accent);
+  color: white
+}
+
+.lv-dots button {
+  width: clamp(32px, 4vw, 44px)
+}
+
+.lv-dots button::before {
+  content: "";
+  width: 90%;
+  height: 4px;
+  border-radius: 2px;
+  background: #c6d4e4;
+  transition: background .25s
+}
+
+.lv-dots button:is([aria-current="true"], :hover)::before {
+  background: var(--accent)
+}
+
+/* 배경 명도와 숫자 굵기로 핵심 수치와 부가 설명을 구분합니다. */
 .lv-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  margin-top: 56px
+  margin-top: clamp(28px, 3.5vw, 48px);
+  padding-block: clamp(26px, 3vw, 42px);
+  background: linear-gradient(115deg, #091e3a, #123e73 75%, #105275);
+  color: white;
+  border-radius: var(--home-radius);
+  box-shadow: var(--home-shadow)
 }
 
 .lv-stats>div {
-  padding: 24px 24px 0 0;
+  padding-inline: clamp(16px, 2vw, 32px);
   display: flex;
   flex-direction: column;
-  gap: 6px
+  gap: 10px
+}
+
+.lv-stats>div+div {
+  border-left: 1px solid rgb(195 224 255 / 22%)
 }
 
 .lv-stats strong {
-  font-family: var(--mono);
-  font-size: clamp(26px, 2.6vw, 34px);
-  font-weight: 500;
-  letter-spacing: -.01em;
-  line-height: 1.2
+  font-size: clamp(28px, 2.8vw, 40px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.15
 }
 
 .lv-stats small {
   font-size: 14px;
-  color: var(--muted)
+  line-height: 1.55;
+  color: #d4e5fa;
+  text-wrap: balance
 }
 
-@media (max-width:980px) {
-  .lv-hero-grid {
-    grid-template-columns: 1fr
-  }
-
+@media (max-width:1023px) {
   .lv-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 16px
@@ -5735,63 +5989,90 @@ select:focus-visible {
   gap: 20px
 }
 
-.lv-biz-card {
-  background: #fff;
-  border: 1px solid var(--line2);
-  border-radius: 22px;
-  overflow: hidden;
+/* 홈의 링크 카드에 같은 포커스와 마우스 효과를 주어 클릭 가능한 영역을 표시합니다. */
+.lv-biz-card, .lv-ind-card, .lv-case-card, .lv-news-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--home-radius);
   display: flex;
   flex-direction: column;
   transition: transform .25s, box-shadow .25s, border-color .25s
 }
 
-.lv-biz-card:hover {
+:is(.lv-biz-card, .lv-ind-card, .lv-case-card, .lv-news-card):is(:hover, :focus-visible) {
   transform: translateY(-3px);
-  border-color: #C2D4E8;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, .08)
+  border-color: #87b1e0;
+  box-shadow: var(--home-shadow)
 }
 
-.lv-biz-card img {
+.lv-biz-card, .lv-case-card {
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgb(18 54 94 / 4%)
+}
+
+.lv-biz-card img, .lv-case-card img {
   width: 100%;
   aspect-ratio: 4/3;
-  object-fit: cover
+  object-fit: contain
 }
 
 .lv-biz-card>div {
-  padding: 28px;
+  padding: clamp(20px, 2vw, 30px);
   display: flex;
   flex-direction: column;
   gap: 12px;
   flex: 1
 }
 
+.lv-biz-card .lv-mono, .lv-angle-comparison .lv-mono {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em
+}
+
+.lv-section h3 {
+  font-size: clamp(19px, 1.5vw, 22px);
+  letter-spacing: -.035em;
+  line-height: 1.4;
+  font-weight: 700
+}
+
 .lv-biz-card h3 {
-  font-size: 22px;
-  font-weight: 650
+  font-size: clamp(22px, 1.85vw, 27px)
+}
+
+.lv-biz-card .lv-p {
+  font-size: 15px
 }
 
 .lv-biz-card .lv-link {
-  margin-top: auto
+  margin-top: auto;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--line2);
+  font-size: 15px
 }
 
 .lv-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px
+  gap: 6px;
+  padding-bottom: 12px
 }
 
 .lv-tags span {
-  font-family: var(--mono);
   font-size: 12px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--sand);
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--stone);
   color: var(--body)
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
   .lv-biz-grid {
-    grid-template-columns: 1fr
+    grid-template-columns: repeat(2, minmax(0, 1fr))
   }
 }
 
@@ -5802,32 +6083,33 @@ select:focus-visible {
 }
 
 .lv-ind-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   min-height: 210px;
-  transition: transform .25s, box-shadow .25s, border-color .25s
-}
-
-.lv-ind-card:hover {
-  transform: translateY(-3px);
-  border-color: #B8CEE6;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, .07)
+  gap: 12px;
+  padding: clamp(20px, 1.8vw, 26px);
+  background: linear-gradient(145deg, white 50%, #f4f9ff)
 }
 
 .lv-ind-card h3 {
-  font-size: 19px;
-  font-weight: 650
+  font-size: 19px
 }
 
 .lv-ind-card p {
   font-size: 14px;
   color: var(--muted);
   flex: 1
+}
+
+.lv-ind-card svg {
+  stroke: var(--accent);
+  transition: transform .25s
+}
+
+.lv-ind-card:hover svg {
+  transform: translateX(5px)
+}
+
+.lv-technology {
+  background: linear-gradient(110deg, #edf5ff, #f3f9fb)
 }
 
 .lv-split {
@@ -5846,20 +6128,59 @@ select:focus-visible {
 .lv-mini-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px
+  gap: 12px;
+  border-top: 1px solid #cedfee;
+  padding-block: 20px 6px
 }
 
 .lv-mini-stats strong {
   display: block;
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 500;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 680;
+  letter-spacing: -.03em;
   color: var(--accent)
 }
 
-@media (max-width:980px) {
+.lv-angle-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  padding: clamp(20px, 2.4vw, 36px);
+  gap: 28px;
+  border-radius: var(--home-radius);
+  background: white;
+  box-shadow: var(--home-shadow)
+}
+
+.lv-angle-comparison>div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px
+}
+
+.lv-angle-comparison img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+  border-radius: 9px;
+  margin-bottom: 12px
+}
+
+.lv-angle-comparison>div:first-child .lv-mono {
+  color: var(--muted)
+}
+
+.lv-angle-comparison b {
+  font-size: clamp(17px, 1.4vw, 20px);
+  letter-spacing: -.035em;
+  line-height: 1.4
+}
+
+.lv-angle-comparison .lv-cap {
+  font-size: 14px
+}
+
+@media (max-width:1023px) {
   .lv-split {
     grid-template-columns: 1fr
   }
@@ -5871,54 +6192,70 @@ select:focus-visible {
   gap: 24px
 }
 
-.lv-case-card {
+/* 적용사례 제목이 두 줄이어도 결과와 이동 화살표가 같은 높이에 놓이도록 합니다. */
+.lv-case-content {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 14px
-}
-
-.lv-case-card img {
-  width: 100%;
-  aspect-ratio: 4/3;
-  object-fit: cover;
-  border-radius: 20px;
-  background: var(--stone);
-  border: 1px solid var(--line2);
-  transition: transform .3s
-}
-
-.lv-case-card:hover img {
-  transform: scale(1.015)
+  gap: 12px;
+  padding: clamp(18px, 1.9vw, 26px)
 }
 
 .lv-case-card .lv-meta-row {
   display: flex;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--muted)
 }
 
+.lv-case-card .lv-meta-row>span:first-child {
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-dark)
+}
+
 .lv-case-card h3 {
-  font-size: 19px;
-  line-height: 1.45;
-  font-weight: 650
+  font-size: clamp(18px, 1.5vw, 21px);
+  text-wrap: balance;
+  margin-bottom: 8px
 }
 
 .lv-case-card .lv-result {
-  font-family: var(--mono);
-  color: var(--brand-green)
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0a725f
 }
 
-@media (max-width:980px) {
+.lv-case-card .lv-result svg {
+  flex-shrink: 0;
+  color: var(--accent);
+  transition: transform .2s
+}
+
+.lv-case-card:is(:hover, :focus-visible) .lv-result svg {
+  transform: translateX(4px)
+}
+
+.lv-case-note {
+  padding-top: 16px;
+  text-align: right;
+  text-wrap: pretty
+}
+
+@media (max-width:1023px) {
   .lv-case-grid {
     grid-template-columns: 1fr 1fr
-  }
-}
-
-@media (max-width:640px) {
-  .lv-case-grid {
-    grid-template-columns: 1fr
   }
 }
 
@@ -5956,59 +6293,93 @@ select:focus-visible {
   gap: 16px
 }
 
+/* 고객사 표는 회사소개에서도 사용하므로 홈에서만 강조색을 적용합니다. */
+.lv-home-customers .lv-h2 {
+  font-size: clamp(24px, 2.4vw, 34px)
+}
+
+.lv-home-customers .lv-customers {
+  border-radius: var(--home-radius)
+}
+
+.lv-home-customers .lv-customers a {
+  background: #e5effd
+}
+
+.lv-home-customers .lv-customers a:hover {
+  background: var(--accent);
+  color: white
+}
+
 .lv-news-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transition: transform .25s, border-color .25s, box-shadow .25s
+  padding: clamp(22px, 2.3vw, 32px);
+  gap: 18px
 }
 
-.lv-news-card:hover {
-  transform: translateY(-3px);
-  border-color: #B8CEE6;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, .06)
-}
-
-.lv-news-card h3 {
-  font-size: 18px;
-  line-height: 1.5;
-  font-weight: 650
+.lv-news-card .lv-meta {
+  font-weight: 600;
+  justify-content: space-between
 }
 
 .lv-news-card--dark {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff
+  background: linear-gradient(130deg, #0b2549, #144a83);
+  border-color: transparent;
+  color: white
 }
 
-.lv-news-card--dark:hover {
-  border-color: var(--ink)
+.lv-news-card--dark :is(.lv-cap, .lv-meta) {
+  color: #d0e6ff
 }
 
-.lv-news-card--dark .lv-cap {
-  color: #94A3B8
-}
-
-@media (max-width:980px) {
+@media (max-width:1023px) {
   .lv-news-grid {
     grid-template-columns: 1fr
   }
 }
 
+.lv-home-contact {
+  padding-bottom: clamp(44px, 7vw, 96px)
+}
+
 .lv-cta-band {
-  background: var(--cta);
-  border: 1px solid #D3E1F0;
-  border-radius: 28px;
-  padding: clamp(32px, 5vw, 64px);
+  background: linear-gradient(110deg, #093462, #0758ae 70%, #07678e);
+  color: white;
+  border-radius: var(--home-radius);
+  padding: clamp(24px, 4vw, 58px);
   display: flex;
   flex-wrap: wrap;
   gap: 32px;
   align-items: center;
   justify-content: space-between
+}
+
+.lv-cta-band .lv-h2 {
+  font-size: clamp(25px, 2.7vw, 36px)
+}
+
+.lv-cta-band .lv-p, .lv-cta-band .lv-mono {
+  color: #e0efff
+}
+
+.lv-cta-band .lv-mono {
+  font-size: 14px
+}
+
+.lv-cta-band .lv-btn--dark {
+  background: white;
+  color: var(--accent-dark)
+}
+
+.lv-cta-band .lv-btn--line {
+  background: transparent;
+  border-color: #a4c6ec;
+  color: white
+}
+
+.lv-cta-band .lv-btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white
 }
 
 .lv-cta-band>div:first-child {
@@ -6026,6 +6397,46 @@ select:focus-visible {
 }
 
 /* ---------- Blog layout (사이드바 + 본문) ---------- */
+/* 홈과 관리자 화면에 영향을 주지 않도록 공개 하위 페이지 안에서만 색상을 지정합니다. */
+.lv-site > main:has(> .lv-blog, > .lv-req, > .lv-success) {
+  --ink: #0b203c;
+  --accent: #075fc0;
+  --body: #364f6c;
+  --muted: #536b86;
+  --line: #d5e1ee;
+  --line2: #e2ebf5;
+  --stone: #f3f7fc;
+  --accent-soft: #eaf3ff;
+  --cta: linear-gradient(115deg, #e4f0ff, #f1f9ff);
+  color: var(--ink);
+  background: linear-gradient(#edf4fd, #f6f9fd 460px)
+}
+
+:is(.lv-blog, .lv-req) .lv-eyebrow,
+.lv-post-meta span:first-child,
+.lv-card:hover .lv-card-title {
+  color: var(--accent)
+}
+
+:is(.lv-blog, .lv-req, .lv-success) .lv-btn {
+  border-radius: 8px
+}
+
+:is(.lv-blog, .lv-req, .lv-success) .lv-btn--dark {
+  background: linear-gradient(110deg, #0b203c, #174578);
+  box-shadow: 0 4px 12px rgb(15 50 96 / 14%)
+}
+
+/* 긴 사양표의 행을 따라 읽기 쉽게 하고 오류 표시가 없는 입력란만 강조합니다. */
+.lv-blog .lv-table tbody tr:nth-child(even) {
+  background: #f6f9fd
+}
+
+.lv-field :is(input, select, textarea):focus:not([aria-invalid="true"]) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(7 95 192 / 13%)
+}
+
 .lv-blog {
   display: flex;
   flex-wrap: wrap;
@@ -6067,7 +6478,7 @@ select:focus-visible {
 .lv-chip {
   height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--body);
@@ -6075,26 +6486,31 @@ select:focus-visible {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color .15s, background .15s, color .15s
+  transition: border-color .15s, background .15s, color .15s;
+  box-shadow: 0 2px 4px rgb(15 45 80 / 4%)
 }
 
 .lv-chip:hover {
-  border-color: #94A3B8;
-  color: var(--ink)
+  border-color: #77a8da;
+  color: var(--accent)
 }
 
 .lv-chip.is-on {
-  background: var(--accent);
+  background: linear-gradient(120deg, #074d9e, var(--accent));
   border-color: var(--accent);
-  color: #fff
+  color: #fff;
+  box-shadow: 0 3px 9px rgb(7 95 192 / 19%)
 }
 
 .lv-postlist {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px
+  border-top: 1px solid transparent;
+  padding-top: 12px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 18px rgb(17 49 87 / 5%), inset 0 0 0 1px var(--line2)
 }
 
 .lv-count {
@@ -6109,7 +6525,7 @@ select:focus-visible {
   gap: 14px;
   align-items: flex-start;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: 9px;
   border: 1px solid transparent;
   transition: background .15s, border-color .15s
 }
@@ -6120,7 +6536,8 @@ select:focus-visible {
 
 .lv-post.is-on {
   background: var(--accent-soft);
-  border-color: #C3D8EE
+  border-color: #C3D8EE;
+  box-shadow: inset 3px 0 var(--accent)
 }
 
 .lv-post img {
@@ -6195,9 +6612,10 @@ select:focus-visible {
   min-width: 0;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 16px;
   padding: clamp(24px, 4vw, 56px);
-  scroll-margin-top: calc(var(--lv-header-h) + 20px)
+  scroll-margin-top: calc(var(--lv-header-h) + 20px);
+  box-shadow: 0 8px 32px rgb(17 49 87 / 6%)
 }
 
 .lv-crumb {
@@ -6216,18 +6634,14 @@ select:focus-visible {
   color: var(--ink)
 }
 
-@media (max-width:760px) {
-  .lv-side {
-    max-width: none
-  }
-
+@media (max-width:767px) {
   .lv-blog {
     gap: 24px
   }
 }
 
 /* ---------- Card list (주요제품·적용사례·최신기술 목록 페이지의 오른쪽 본문: components/list/CardList) ----------
-   "전 제품 한눈에 비교" 글의 카드(.lv-pane)와 같은 모양. 3열 → 980px 이하 2열 → 760px 이하 1열. 사진 16:10
+   3열 → 1023px 이하 2열 → 767px 이하 1열. 사진 16:10
    분류·건수·핵심 수치는 한글이 섞여서 --mono(영문 전용 글꼴) 대신 본문 글꼴을 씁니다 */
 .lv-cardlist {
   display: flex;
@@ -6254,7 +6668,7 @@ select:focus-visible {
 .lv-cardlist-count {
   font-size: 14px;
   font-weight: 500;
-  color: var(--muted)
+  color: #475569
 }
 
 .lv-cards {
@@ -6272,17 +6686,18 @@ select:focus-visible {
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  background: var(--stone);
-  border: 1px solid var(--line2);
-  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   color: var(--body);
-  transition: border-color .15s, background .15s, box-shadow .15s
+  transition: border-color .15s, background .15s, box-shadow .15s;
+  box-shadow: 0 3px 10px rgb(18 52 92 / 5%)
 }
 
 .lv-card:hover {
-  border-color: #B4CBE2;
+  border-color: #71a7e0;
   background: #fff;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, .05)
+  box-shadow: 0 6px 18px rgb(12 65 125 / 12%)
 }
 
 .lv-card:focus-visible {
@@ -6293,20 +6708,15 @@ select:focus-visible {
 .lv-card-img {
   display: block;
   aspect-ratio: 16/10;
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #edf3fa, #f6f9fc);
   overflow: hidden
 }
 
 .lv-card-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform .3s
-}
-
-.lv-card:hover .lv-card-img img {
-  transform: scale(1.02)
+  object-fit: contain
 }
 
 .lv-card-body {
@@ -6320,7 +6730,11 @@ select:focus-visible {
 .lv-card-cat {
   font-size: 12px;
   font-weight: 500;
-  color: var(--muted)
+  color: var(--accent);
+  align-self: flex-start;
+  background: var(--accent-soft);
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px var(--accent-soft)
 }
 
 .lv-card-title {
@@ -6368,15 +6782,9 @@ select:focus-visible {
   color: var(--body)
 }
 
-@media (max-width:980px) {
+@media (max-width:1023px) {
   .lv-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr))
-  }
-}
-
-@media (max-width:760px) {
-  .lv-cards {
-    grid-template-columns: 1fr
   }
 }
 
@@ -6393,7 +6801,7 @@ select:focus-visible {
   flex-direction: column;
   gap: 14px;
   padding-bottom: 26px;
-  border-bottom: 1px solid var(--line2)
+  border-bottom: 1px solid #b6cce5
 }
 
 .lv-art-head h1 {
@@ -6417,7 +6825,7 @@ select:focus-visible {
   font-family: var(--mono);
   font-size: 12px;
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent)
 }
@@ -6452,9 +6860,9 @@ select:focus-visible {
 }
 
 .lv-pane {
-  background: var(--stone);
+  background: linear-gradient(120deg, #f1f6fc, #fafcff);
   border: 1px solid var(--line2);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 22px;
   display: flex;
   flex-direction: column;
@@ -6485,7 +6893,7 @@ select:focus-visible {
 .lv-fig img {
   width: 100%;
   border-radius: 14px;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--sand)
 }
 
@@ -6586,10 +6994,10 @@ select:focus-visible {
 }
 
 .lv-table thead th {
-  background: var(--stone);
+  background: #15385e;
   font-size: 13px;
   font-weight: 600;
-  color: var(--body)
+  color: #fff
 }
 
 .lv-table tbody th {
@@ -6604,8 +7012,8 @@ select:focus-visible {
 }
 
 .lv-table .is-hlh {
-  background: var(--accent-soft);
-  color: var(--accent)
+  background: var(--accent);
+  color: #fff
 }
 
 .lv-steps {
@@ -6878,7 +7286,7 @@ select:focus-visible {
   text-align: center
 }
 
-@media (max-width:640px) {
+@media (max-width:767px) {
   .lv-org-row {
     grid-template-columns: 1fr
   }
@@ -6979,12 +7387,13 @@ select:focus-visible {
 .lv-contact-box {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 14px
+  font-size: 14px;
+  box-shadow: 0 8px 32px rgb(17 49 87 / 6%)
 }
 
 .lv-contact-box div {
@@ -6996,11 +7405,12 @@ select:focus-visible {
 .lv-form {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 24px;
+  border-radius: 16px;
   padding: clamp(24px, 4vw, 48px);
   display: flex;
   flex-direction: column;
-  gap: 28px
+  gap: 28px;
+  box-shadow: 0 8px 32px rgb(17 49 87 / 6%)
 }
 
 .lv-form-step {
@@ -7035,9 +7445,9 @@ select:focus-visible {
   align-items: flex-start;
   gap: 6px;
   padding: 18px;
-  border-radius: 16px;
+  border-radius: 10px;
   border: 1px solid var(--line);
-  background: var(--stone);
+  background: #fafcff;
   text-align: left;
   cursor: pointer;
   font: inherit;
@@ -7057,7 +7467,9 @@ select:focus-visible {
 
 .lv-choice button.is-on {
   border-color: var(--accent);
-  background: var(--accent-soft)
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 3px 9px rgb(7 95 192 / 9%);
+  color: var(--accent)
 }
 
 .lv-choice button.is-on::after {
@@ -7107,8 +7519,8 @@ select:focus-visible {
   font-weight: 400;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 8px;
+  background: #fbfdff;
   color: var(--ink);
   min-height: 48px
 }
@@ -7119,14 +7531,14 @@ select:focus-visible {
 
 .lv-upload {
   position: relative;
-  border: 1px dashed #CBD5E1;
+  border: 1px dashed #97b8dc;
   border-radius: 14px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  background: var(--stone);
+  background: #f4f9ff;
   color: var(--muted);
   text-align: center
 }
@@ -7193,16 +7605,6 @@ select:focus-visible {
   gap: 10px;
   justify-content: flex-end;
   flex-wrap: wrap
-}
-
-@media (max-width:900px) {
-  .lv-req {
-    grid-template-columns: 1fr
-  }
-
-  .lv-fields {
-    grid-template-columns: 1fr
-  }
 }
 
 .lv-success {
@@ -7283,26 +7685,89 @@ select:focus-visible {
   color: #fff
 }
 
+/* 항목명에 맞춰 열을 정렬하고 좁은 화면에서는 긴 연락처도 줄바꿈합니다. */
+.lv-footer-contact {
+  display: grid;
+  grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+  gap: 10px 8px;
+  margin: 0;
+  font-variant-numeric: tabular-nums
+}
+
+.lv-footer-contact dt {
+  color: #a8b9cf
+}
+
+.lv-footer-contact dt::after {
+  content: " :"
+}
+
+@media (min-width: 481px) {
+  .lv-footer-contact dt:nth-child(4n + 3):not(.lv-footer-hours) {
+    margin-left: 12px
+  }
+}
+
+/* 상담시간은 별도 줄에 두고 좁은 화면에서는 연락처를 한 항목씩 표시합니다. */
+.lv-footer-hours {
+  grid-column: 1
+}
+
+.lv-footer-hours + dd {
+  grid-column: 2 / -1
+}
+
+@media (max-width: 480px) {
+  .lv-footer-contact {
+    grid-template-columns: max-content minmax(0, 1fr)
+  }
+}
+
+.lv-footer-contact dd {
+  margin: 0;
+  overflow-wrap: anywhere
+}
+
+.lv-footer-inquiry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #475b76;
+  border-radius: 8px;
+  background: #1b293e
+}
+
+.lv-footer-inquiry:is(:hover, :focus-visible) {
+  background: #2a3b55;
+  border-color: #829bbb
+}
+
 .lv-sns {
   display: flex;
   gap: 10px
 }
 
+/* 글자 대신 로고를 써도 터치 영역과 키보드 포커스는 충분히 크게 유지합니다. */
 .lv-sns a {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid #334155;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 13px;
-  transition: border-color .15s, background .15s
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #37465d;
+  border-radius: 50%;
+  background: #1b293e;
+  transition: background .2s, border-color .2s
 }
 
-.lv-sns a:hover {
-  border-color: #64748B;
-  background: rgba(255, 255, 255, .06)
+.lv-sns a:is(:hover, :focus-visible) {
+  background: #2a3b55;
+  border-color: #829bbb
+}
+
+.lv-sns a:focus-visible {
+  outline: 2px solid #c3deff;
+  outline-offset: 3px
 }
 
 .lv-footer-bottom {
@@ -7475,4 +7940,151 @@ select:focus-visible {
 .crm-kv-card b {
   font-size: 12px;
   color: #25373d;
+}
+/* 공개 사이트에만 적용합니다. 긴 모델명과 연락처가 좁은 열을 밀어내지 않게 합니다. */
+.lv-site {
+  overflow-wrap: anywhere
+}
+
+.lv-side, .lv-form, .lv-field, .lv-footer-brand {
+  min-width: 0
+}
+
+@media (min-width:1440px) {
+  .lv-carousel {
+    max-width: 1200px
+  }
+}
+
+@media (max-width:1023px) {
+  .lv-stats>div:nth-child(3) {
+    border: 0
+  }
+
+  .lv-mobile {
+    max-height: calc(100dvh - var(--lv-header-h));
+    overflow-y: auto
+  }
+
+  .lv-req, .lv-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px
+  }
+
+  .lv-side {
+    max-width: none;
+    flex-basis: 100%
+  }
+}
+
+@media (max-width:767px) {
+  .lv-header-inner, .lv-header-end {
+    gap: 10px
+  }
+
+  .lv-blog {
+    padding-block: clamp(28px, 8vw, 52px)
+  }
+
+  .lv-section {
+    padding-block: clamp(44px, 10vw, 60px)
+  }
+
+  .lv-split {
+    gap: 28px
+  }
+
+  .lv-stats small {
+    font-size: 13px
+  }
+
+  .lv-ind-card {
+    min-height: 156px
+  }
+
+  .lv-hero-links .lv-cap {
+    font-size: 13px
+  }
+
+  /* 작은 화면에서는 화살표가 배너 문구를 가리지 않도록 하단 양끝으로 이동합니다. */
+  .lv-slides {
+    width: 100%
+  }
+
+  .lv-prev, .lv-next {
+    top: auto;
+    bottom: 0;
+    transform: none
+  }
+
+  .lv-controls {
+    gap: 3px
+  }
+
+  .lv-dots button {
+    width: 26px
+  }
+
+  .lv-stats {
+    margin-top: 22px
+  }
+
+  .lv-stats strong {
+    font-size: clamp(18px, 5vw, 26px)
+  }
+
+  .lv-stats>div {
+    padding-inline: 10px
+  }
+
+  .lv-biz-grid, .lv-case-grid, .lv-cards {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .lv-form {
+    padding: clamp(14px, 4vw, 24px)
+  }
+
+  .lv-btn, .lv-field :is(input, select, textarea) {
+    min-height: 44px;
+    max-width: 100%;
+    font-size: 16px
+  }
+
+  /* 넓은 비교표는 표 안에서만 스크롤하고 두 열 사양표는 화면에 맞춥니다. */
+  .lv-table-wrap {
+    max-width: 100%
+  }
+
+  .lv-table:not(:has(tr > :nth-child(3), [colspan])) {
+    min-width: 0
+  }
+
+  .lv-table :is(th, td) {
+    padding: 10px 8px
+  }
+
+  .lv-footer-top, .lv-footer-cols {
+    gap: 24px
+  }
+}
+
+@media (max-width:375px) {
+  .lv-container, .lv-header-inner {
+    padding-inline: 14px
+  }
+
+  .lv-hero-actions {
+    gap: 6px
+  }
+
+  .lv-hero-actions .lv-btn {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 14px
+  }
+
+  .lv-header {
+    --lv-logo-h: 28px
+  }
 }

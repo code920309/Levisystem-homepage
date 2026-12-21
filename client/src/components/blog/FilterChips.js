@@ -5,6 +5,7 @@
    - 주소만 복사해 보내면 같은 조건으로 열립니다.
    - scroll: false — 같은 페이지 안에서 조건만 바꿀 때는 스크롤 위치를 그대로 둡니다.
    목록을 실제로 거르는 일은 PostList 가 같은 주소를 읽어서 합니다. */
+import Localized from "@/components/Localized";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ALL, readQuery, toQueryString } from "@/lib/filters";
 
@@ -12,7 +13,7 @@ import { ALL, readQuery, toQueryString } from "@/lib/filters";
 export function FilterChipsView({ cats, facets, query, onPick }) {
   const cat = query.cat || ALL;
   return (
-    <>
+    <Localized>
       {cats && (
         <div className="lv-chips" role="group" aria-label="분류">
           {cats.map(ct => (
@@ -54,7 +55,7 @@ export function FilterChipsView({ cats, facets, query, onPick }) {
           ))}
         </div>
       )}
-    </>
+    </Localized>
   );
 }
 
