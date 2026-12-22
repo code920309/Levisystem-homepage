@@ -9,6 +9,10 @@ const nextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  /* 관리자 이미지 올리기(최대 10MB)가 서버 액션을 거칩니다. 기본값은 1MB 입니다. */
+  experimental: {
+    serverActions: { bodySizeLimit: "11mb" },
+  },
 };
 
 export default nextConfig;

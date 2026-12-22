@@ -33,10 +33,17 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'
 
+	// 관리자 저장: 본문 HTML 정리(jsoup), 비밀번호 해시(BCrypt)
+	implementation 'org.jsoup:jsoup:1.24.1'
+	implementation 'org.springframework.security:spring-security-crypto'
+
 	// Flyway
 	implementation 'org.flywaydb:flyway-core'
 	implementation 'org.flywaydb:flyway-database-postgresql'
 	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+
+	// Spring Boot Actuator
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 }
 
 tasks.named('test') {

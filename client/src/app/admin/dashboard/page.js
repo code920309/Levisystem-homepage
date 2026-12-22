@@ -21,7 +21,7 @@ export default function DashboardPage() {
         ))}
       </div>
       <section className="admin-panel admin-data-note">
-        새로 등록하거나 수정한 콘텐츠는 현재 브라우저에 저장됩니다. 서버 저장 및 사용자 페이지 반영은 백엔드 연동이 필요합니다.
+        콘텐츠를 저장하면 서버 DB에 저장되고, 상태가 “공개”인 글은 사용자 페이지에 바로 반영됩니다.
       </section>
     </AdminSection>
   );

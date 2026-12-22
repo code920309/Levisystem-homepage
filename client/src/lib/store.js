@@ -1,6 +1,6 @@
 /* 데이터 파일(src/data/*.js)의 만들기·고치기·지우기 공통 규칙
    각 데이터 파일의 create… / update… / delete… 함수가 이 파일을 불러 씁니다.
-   규칙은 docs/API.md 1.3(id 규칙)을 따릅니다.
+   규칙은 아래 ID_RE · RESERVED_IDS 를 따릅니다.
 
    주의: 지금은 파일 안의 배열을 서버 메모리에서 바꿀 뿐입니다.
    - 서버를 다시 켜거나(개발 중 파일 저장 포함) 새로 배포하면 처음 값으로 돌아갑니다.
@@ -10,7 +10,7 @@
 /** id 모양: 영문 소문자·숫자·하이픈만 */
 const ID_RE = /^[a-z0-9-]+$/;
 
-/** 주소와 겹쳐서 id 로 쓸 수 없는 낱말 (docs/API.md 1.3) */
+/** 주소와 겹쳐서 id 로 쓸 수 없는 낱말 */
 export const RESERVED_IDS = [
   "new",
   "edit",
@@ -26,7 +26,7 @@ export const RESERVED_IDS = [
   "undefined",
 ];
 
-/** 만들기·고치기가 거절될 때 던지는 오류. code 는 docs/API.md 6절의 code 와 같습니다 */
+/** 만들기·고치기가 거절될 때 던지는 오류. code 로 종류를 구분합니다 */
 export class DataError extends Error {
   constructor(code, message) {
     super(message);

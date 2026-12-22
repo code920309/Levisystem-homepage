@@ -5,7 +5,7 @@
 import { connection } from "next/server";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
-import { getPosts, getPostTags } from "@/data/posts";
+import { getPosts, getPost, getPostTags } from "@/data/posts";
 
 export const metadata = {
   title: "뉴스·자료",
@@ -16,5 +16,7 @@ export const metadata = {
 export default async function NewsPage() {
   await connection();
   const [posts, cats] = await Promise.all([getPosts(), getPostTags()]);
-  return <BlogLayout section={sections.news} posts={posts} cats={cats} active={posts[0]} />;
+  // 목록에는 본문이 없으므로 첫 글은 상세로 다시 읽습니다. 글이 없으면 빈 목록 화면이 나옵니다.
+  const active = posts[0] && (await getPost(posts[0].id));
+  return <BlogLayout section={sections.news} posts={posts} cats={cats} active={active} />;
 }

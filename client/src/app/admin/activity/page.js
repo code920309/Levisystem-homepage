@@ -1,6 +1,22 @@
+import { apiRequest } from "@/lib/api";
 import { AdminSection } from "../_components/ContentManager";
 
-export default function ActivityPage() {
+const ACTIONS = {
+  LOGIN: "로그인",
+  CREATE: "등록",
+  UPDATE: "수정",
+  DELETE: "삭제",
+  STATUS_CHANGE: "상태 변경",
+};
+
+export default async function ActivityPage() {
+  const [logs, users] = await Promise.all([
+    apiRequest("/admin/activity-logs?size=200"),
+    apiRequest("/admin/users?size=200"),
+  ]);
+  const names = new Map(users.items.map(user => [user.id, user.displayName]));
+  const rows = logs.items.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+
   return (
     <AdminSection title="활동 기록" description="관리자 콘텐츠 변경 및 로그인 이력을 확인합니다.">
       <section className="admin-panel">
@@ -10,7 +26,17 @@ export default function ActivityPage() {
               <tr><th scope="col">활동</th><th scope="col">대상</th><th scope="col">처리자</th><th scope="col">일시</th></tr>
             </thead>
             <tbody>
-              <tr><td colSpan={4}>실제 활동 기록은 서버 로그 연동 후 표시됩니다.</td></tr>
+              {rows.map(log => (
+                <tr key={log.id}>
+                  <td><b>{ACTIONS[log.action] ?? log.action}</b><small>{log.detail}</small></td>
+                  <td>{[log.targetType, log.targetId].filter(Boolean).join(" #")}</td>
+                  <td>{names.get(log.actorId) ?? log.actorId}</td>
+                  <td>{log.createdAt.slice(0, 16).replace("T", " ").replaceAll("-", ".")}</td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr><td colSpan={4} className="empty-row">활동 기록이 없습니다.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

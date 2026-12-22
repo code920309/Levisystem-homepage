@@ -15,6 +15,7 @@ import {
   Package,
   PanelTop,
 } from "@/components/icons";
+import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
 
 const navigation = [
   { label: "대시보드", href: "/admin/dashboard", Icon: LayoutDashboard },
@@ -40,13 +41,13 @@ export default function AdminShell({ children }) {
       <div className="admin-shell">
         <aside className={`admin-sidebar ${mobile ? "show" : ""}`}>
           <Link className="admin-brand" href="/admin/dashboard" aria-label="관리자 대시보드">
-            <Image src="/images/levi-logo.png" alt="Levi system" width={150} height={30} priority />
-            <span>CMS</span>
+            <img 
+              src="/images/levi-logo.png" 
+              alt="Levi system" 
+              width={168} height={30}
+            />
           </Link>
-          <div className="admin-workspace">
-            LEVI SYSTEM 웹사이트
-            <span aria-hidden="true">⌄</span>
-          </div>
+          <AdminWorkspaceSwitcher activeWorkspace="admin" />
           <div className="side-label">WORKSPACE</div>
           <nav aria-label="관리자 메뉴">
             {navigation.map(({ label, href, Icon }) => (
@@ -132,7 +133,32 @@ export default function AdminShell({ children }) {
         #admin-root .editor-grid .field > span { display: block; }
         #admin-root .editor-footer { flex-wrap: wrap; gap: 12px; }
         #admin-root .editor-footer p { flex: 1 1 100%; margin: 0; color: #52646a; }
-        #admin-root .editor-footer .form-actions { display: flex; gap: 8px; margin-left: auto; }
+        #admin-root .editor-footer .form-actions { display: flex; gap: 8px; margin: 0 0 0 auto; }
+        #admin-root .editor-footer p.form-error,
+        #admin-root .form-error { color: #b14338; font-size: 11px; }
+        #admin-root .link-button.danger { color: #b14338; margin-left: 12px; cursor: pointer; }
+        #admin-root .btn.danger { border-color: #d9a29c; background: transparent; color: #b14338; }
+        #admin-root .btn.danger:hover { border-color: #b14338; background: #fbefee; }
+        #admin-root .link-button:disabled,
+        #admin-root .btn:disabled { opacity: .55; cursor: default; }
+        #admin-root .editor-grid .field .btn { min-height: 35px; padding: 0 11px; font-size: 10px; }
+        #admin-root .thumbnail-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        #admin-root .thumbnail-field img,
+        #admin-root .thumbnail-empty {
+          width: 160px; height: 100px; border: 1px solid #cbd5d6; border-radius: 3px;
+          background: #f4f6f6; object-fit: contain;
+        }
+        #admin-root .thumbnail-empty { display: grid; place-items: center; color: #7a898d; font-weight: 400; }
+        #admin-root .body-editor-head { display: flex; align-items: center; justify-content: space-between; color: #34484d; }
+        #admin-root .body-editor {
+          min-height: 260px; max-height: 70vh; margin: 0; padding: 20px; overflow: auto;
+          border: 1px solid #cbd5d6; border-radius: 3px; background: #fff;
+          font-size: 15px; font-weight: 400; cursor: text;
+        }
+        #admin-root .body-editor:focus { outline: 0; border-color: #1f5e99; }
+        #admin-root .body-editor p { margin: 0; }
+        #admin-root .body-editor b { color: inherit; }
+        #admin-root .body-editor .lv-fig img { max-width: 480px; cursor: pointer; }
         #admin-root .sr-only {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -146,6 +172,8 @@ export default function AdminShell({ children }) {
           #admin-root .admin-toolbar .toolbar-right { width: 100%; }
           #admin-root .editor-grid { grid-template-columns: 1fr; }
           #admin-root .editor-grid .field.full { grid-column: auto; }
+          #admin-root .editor-footer { flex-direction: row; align-items: center; }
+          #admin-root .editor-footer .form-actions { width: auto; }
         }
       `}</style>
     </div>

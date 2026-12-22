@@ -353,7 +353,6 @@
   "전화": "Phone",
   "문자 010-9006-2784": "SMS 010-9006-2784",
   "팩스": "Fax",
-  "전화": "Phone",
   "상담시간": "Hours",
   "평일 09:00~18:00": "Mon–Fri 09:00–18:00 KST",
   "견적 및 기술 상담 →": "Quotes & technical inquiries →",
@@ -962,5 +961,8 @@
   "리바이시스템": "Levi System",
   "처리 방식": "Treatment method",
   "플라즈마 표면처리·자동화 설비": "Plasma surface treatment and automation",
-  "요청하신 페이지가 없거나 주소가 바뀌었습니다.": "The requested page does not exist or has moved."
+  "요청하신 페이지가 없거나 주소가 바뀌었습니다.": "The requested page does not exist or has moved.",
+  "내용을 불러오지 못했습니다": "We couldn’t load this content",
+  "잠시 후 다시 시도해 주세요.": "Please try again in a moment.",
+  "다시 시도": "Try again"
 }

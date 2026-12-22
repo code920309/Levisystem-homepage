@@ -15,11 +15,14 @@
 
 import Link from "next/link";
 
+import { fetchContent, fetchContents } from "@/lib/api";
 import { filterItems } from "@/lib/filters";
 import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const tags = ["전체", "블로그", "언론보도", "영상"];
 
+/* 화면은 이제 DB(server API)를 읽습니다. 아래 posts 배열은 화면에 나오지 않으며, DB 로 옮길 원본으로만 남겨 둡니다.
+   맨 아래 만들기·고치기·지우기 함수도 이 배열만 바꾸므로 화면·DB 에 반영되지 않습니다. */
 const posts = [
   {
     id: "sample-test",
@@ -613,12 +616,12 @@ const posts = [
 
 /** 글 목록(최신순 = 배열 순서). tag 로 거릅니다. 태그 "전체" 또는 빈 값은 거르지 않습니다. */
 export async function getPosts(tag) {
-  return filterItems(posts, { cat: tag });
+  return filterItems(await fetchContents("/news"), { cat: tag });
 }
 
 /** 글 하나. 없으면 null */
 export async function getPost(id) {
-  return posts.find(p => p.id === id) ?? null;
+  return fetchContent("/news", id);
 }
 
 /** 태그 칩 목록 */
