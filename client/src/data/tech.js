@@ -15,11 +15,14 @@
 
 import Link from "next/link";
 
+import { fetchContent, fetchContents } from "@/lib/api";
 import { filterItems } from "@/lib/filters";
 import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const categories = ["전체", "기초 원리", "플라즈마 방식", "신뢰성", "자료 다운로드"];
 
+/* 화면은 이제 DB(server API)를 읽습니다. 아래 articles 배열은 화면에 나오지 않으며, DB 로 옮길 원본으로만 남겨 둡니다.
+   맨 아래 만들기·고치기·지우기 함수도 이 배열만 바꾸므로 화면·DB 에 반영되지 않습니다. */
 const articles = [
   {
     id: "what-is-plasma",
@@ -1323,12 +1326,12 @@ const articles = [
 
 /** 기술 글 목록. filter.cat 으로 분류를 거릅니다. 분류 "전체" 또는 빈 값은 거르지 않습니다. */
 export async function getTechArticles(filter = {}) {
-  return filterItems(articles, { cat: filter.cat });
+  return filterItems(await fetchContents("/technology"), { cat: filter.cat });
 }
 
 /** 기술 글 하나. 없으면 null */
 export async function getTechArticle(id) {
-  return articles.find(a => a.id === id) ?? null;
+  return fetchContent("/technology", id);
 }
 
 /** 분류 칩 목록 */

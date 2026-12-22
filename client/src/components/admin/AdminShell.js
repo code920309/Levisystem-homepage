@@ -93,13 +93,12 @@ export default function AdminShell() {
               <img
                 src="/images/levi-logo.png"
                 alt="Levi system"
-                style={{ height: 30, width: "auto" }}
+                width={168} height={30} priority
               />
             </div>
-            <span>CMS</span>
           </div>
           <div className="admin-workspace">
-            LEVI SYSTEM 웹사이트
+            LEVI SYSTEM 콘텐츠 관리
             <ChevronDown size={14} />
           </div>
           <div className="side-label">WORKSPACE</div>

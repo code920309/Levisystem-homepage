@@ -1,113 +1,50 @@
 "use client";
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Plus } from "@/components/icons";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { Plus, Upload } from "@/components/icons";
+import { deleteContent, saveContent } from "../actions";
+import { IMAGE_TYPES, uploadImage } from "../_lib/uploadImage";
+import BodyEditor from "./BodyEditor";
 
 const statuses = ["전체 상태", "공개", "임시저장", "보관"];
-const storageKey = slug => `levisystem-admin-${slug}`;
-const unavailableStorage = "__storage_unavailable__";
 
-function subscribeToSavedItems(slug, callback) {
-  const eventName = `levisystem-admin-content-${slug}`;
-  window.addEventListener("storage", callback);
-  window.addEventListener(eventName, callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(eventName, callback);
-  };
-}
-
-function getSavedItemsSnapshot(slug) {
-  try {
-    return window.localStorage.getItem(storageKey(slug)) ?? "";
-  } catch {
-    return unavailableStorage;
-  }
-}
-
-function getServerSnapshot() {
-  return "";
-}
-
-function parseSavedItems(raw) {
-  if (raw === unavailableStorage) {
-    return { items: [], error: "브라우저 저장소를 사용할 수 없습니다." };
-  }
-  if (!raw) return { items: [], error: "" };
-  try {
-    const items = JSON.parse(raw);
-    if (!Array.isArray(items) || items.some(item =>
-      !item ||
-      !(typeof item.id === "string" || Number.isSafeInteger(item.id)) ||
-      typeof item.title !== "string"
-    )) {
-      throw new Error("저장된 콘텐츠 데이터 형식이 올바르지 않습니다.");
-    }
-    return { items, error: "" };
-  } catch (error) {
-    return { items: [], error: `저장 데이터를 읽지 못했습니다: ${error.message}` };
-  }
-}
-
-function normalizeSavedItemIds(savedItems, items, slug) {
-  return savedItems.map(saved => {
-    if (Number.isSafeInteger(saved.id)) return saved;
-
-    const baseItem = items.find(item => item.legacyId === saved.id);
-    if (baseItem) return { ...saved, id: baseItem.id };
-
-    const prefix = `${slug}-`;
-    if (typeof saved.id === "string" && saved.id.startsWith(prefix)) {
-      const numericId = Number(saved.id.slice(prefix.length));
-      if (Number.isSafeInteger(numericId)) return { ...saved, id: numericId };
-    }
-
-    return saved;
-  });
-}
-
-function useSavedItems(slug) {
-  const subscribe = useCallback(callback => subscribeToSavedItems(slug, callback), [slug]);
-  const getSnapshot = useCallback(() => getSavedItemsSnapshot(slug), [slug]);
-  const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  return useMemo(() => parseSavedItems(raw), [raw]);
-}
-
-function writeSavedItems(slug, items) {
-  window.localStorage.setItem(storageKey(slug), JSON.stringify(items));
-  window.dispatchEvent(new Event(`levisystem-admin-content-${slug}`));
-}
+const confirmDelete = title => window.confirm(`“${title}” 게시물을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`);
 
 export function ContentManager({ resource, categories, items }) {
   const [category, setCategory] = useState("전체");
   const [status, setStatus] = useState("전체 상태");
   const [search, setSearch] = useState("");
-  const { items: savedItems, error: storageError } = useSavedItems(resource.slug);
-  const normalizedSavedItems = useMemo(
-    () => normalizeSavedItemIds(savedItems, items, resource.slug),
-    [items, resource.slug, savedItems]
-  );
+  const [message, setMessage] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
+  const [, startDeleting] = useTransition();
   const categoryOptions = categories.filter(option => option !== "전체");
 
-  const visibleItems = useMemo(() => {
-    const savedById = new Map(normalizedSavedItems.map(item => [item.id, item]));
-    const baseIds = new Set(items.map(item => item.id));
-    return [
-      ...items.map(item => ({ ...item, ...savedById.get(item.id) })),
-      ...normalizedSavedItems.filter(item => !baseIds.has(item.id)),
-    ];
-  }, [items, normalizedSavedItems]);
+  function remove(item) {
+    if (!confirmDelete(item.title)) return;
+    setMessage("");
+    setDeletingId(item.id);
+    startDeleting(async () => {
+      try {
+        const { error } = await deleteContent(resource.slug, item.id);
+        if (error) setMessage(error);
+      } catch {
+        setMessage("삭제하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.");
+      }
+      setDeletingId(null);
+    });
+  }
+
   const filteredItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return visibleItems.filter(item => {
+    return items.filter(item => {
       const matchesCategory = category === "전체" || item.category === category;
       const matchesStatus = status === "전체 상태" || item.status === status;
       const matchesSearch = !query || item.title.toLocaleLowerCase().includes(query);
       return matchesCategory && matchesStatus && matchesSearch;
     });
-  }, [category, search, status, visibleItems]);
+  }, [category, search, status, items]);
 
   return (
     <>
@@ -117,12 +54,11 @@ export function ContentManager({ resource, categories, items }) {
           <h1>{resource.label} 관리</h1>
           <p>{resource.description}</p>
         </div>
-        <Link className="btn primary" href={`/admin/${resource.slug}/new`}>
+        <Link className="btn primary" href={`/admin/${resource.slug}/content`}>
           <Plus size={16} /> 새 {resource.singular} 등록
         </Link>
       </div>
       <section className="admin-panel">
-        {storageError && <p className="notice" role="alert">{storageError}</p>}
         <div className="admin-toolbar">
           <div className="toolbar-left">
             <label>
@@ -151,6 +87,7 @@ export function ContentManager({ resource, categories, items }) {
             </label>
           </div>
         </div>
+        {message && <p className="form-error" role="alert">{message}</p>}
         <div className="table-wrap">
           <table className="admin-table">
             <thead>
@@ -165,17 +102,26 @@ export function ContentManager({ resource, categories, items }) {
             <tbody>
               {filteredItems.map(item => (
                 <tr key={item.id}>
-                  <td><b>{item.title}</b><small>{item.id}</small></td>
-                  <td>{categoryOptions.includes(item.category) ? item.category : "분류 미지정"}</td>
+                  <td><b>{item.title}</b><small>{item.slug}</small></td>
+                  <td>{item.category}</td>
                   <td>{item.date || "-"}</td>
                   <td><span className="badge published">{item.status}</span></td>
                   <td>
                     <Link
                       className="link-button"
-                      href={`/admin/${resource.slug}/new?id=${encodeURIComponent(item.id)}`}
+                      href={`/admin/${resource.slug}/content?id=${encodeURIComponent(item.id)}`}
                     >
                       수정
                     </Link>
+                    <button
+                      type="button"
+                      className="link-button danger"
+                      aria-label={`${item.title} 삭제`}
+                      disabled={deletingId !== null}
+                      onClick={() => remove(item)}
+                    >
+                      {deletingId === item.id ? "삭제 중…" : "삭제"}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -188,78 +134,86 @@ export function ContentManager({ resource, categories, items }) {
           </table>
         </div>
         <p className="admin-data-note">
-          목록은 사용자 페이지의 정적 콘텐츠와 이 브라우저에 저장한 관리자 변경사항을 표시합니다. 사용자 페이지 반영과 서버 저장은 연결되지 않았습니다.
+          서버 DB의 콘텐츠입니다. 상태가 “공개”인 글만 사용자 페이지에 표시됩니다.
         </p>
       </section>
     </>
   );
 }
 
-export function ContentEditor({ resource, categories, items, initialItem, editId }) {
+export function ContentEditor({ resource, categories, item }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
-  const { items: savedItems, error: storageError } = useSavedItems(resource.slug);
-  const normalizedSavedItems = useMemo(
-    () => normalizeSavedItemIds(savedItems, items, resource.slug),
-    [items, resource.slug, savedItems]
-  );
-  const currentItem = normalizedSavedItems.find(item => item.id === editId) ?? initialItem ?? null;
-  const [form, setForm] = useState(() => ({
-    title: initialItem?.title ?? "",
-    category: categories.includes(initialItem?.category) ? initialItem.category : "",
-    status: initialItem?.status ?? "임시저장",
-    date: initialItem?.date ?? "",
-    thumbnail: initialItem?.thumbnail ?? "",
-    summary: initialItem?.summary ?? "",
-    body: "",
+  const [pending, startAction] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const thumbnailRef = useRef(null);
+  const [initial] = useState(() => ({
+    title: item?.title ?? "",
+    slug: item?.slug ?? "",
+    category: item?.category ?? "",
+    status: item?.status ?? "임시저장",
+    date: item?.date ?? "",
+    thumbnail: item?.thumbnail ?? "",
+    summary: item?.summary ?? "",
+    lead: item?.lead ?? "",
+    body: item?.body ?? "",
   }));
-  const [dirty, setDirty] = useState(false);
-  const values = dirty ? form : {
-    title: currentItem?.title ?? "",
-    category: categories.includes(currentItem?.category) ? currentItem.category : "",
-    status: currentItem?.status ?? "임시저장",
-    date: currentItem?.date ?? "",
-    thumbnail: currentItem?.thumbnail ?? "",
-    summary: currentItem?.summary ?? "",
-    body: currentItem?.body ?? "",
-  };
+  const [values, setValues] = useState(initial);
+  const categoryOptions = categories.filter(option => option !== "전체");
+  // 분류 칩에 없는 분류(예: 전체 비교)를 쓰는 글도 그대로 저장할 수 있게 합니다.
+  if (item && !categoryOptions.includes(item.category)) categoryOptions.push(item.category);
 
   function updateField(name, value) {
-    setDirty(true);
-    setForm(current => ({ ...current, [name]: value }));
+    setValues(current => ({ ...current, [name]: value }));
   }
 
   function submit(event) {
     event.preventDefault();
-    if (!values.title.trim() || !values.category) {
-      setMessage("콘텐츠명과 사용자 페이지 분류를 입력해 주세요.");
+    const changes = item
+      ? Object.fromEntries(Object.entries(values).filter(([name, value]) => value !== initial[name]))
+      : values;
+    if (Object.keys(changes).length === 0) {
+      setMessage("바뀐 내용이 없습니다.");
       return;
     }
-    const nextId = normalizedSavedItems.reduce(
-      (maxId, saved) => Number.isSafeInteger(saved.id) ? Math.max(maxId, saved.id) : maxId,
-      Date.now() - 1
-    ) + 1;
-    const item = {
-      id: currentItem?.id ?? nextId,
-      title: values.title.trim(),
-      category: values.category,
-      status: values.status,
-      date: values.date.trim(),
-      thumbnail: values.thumbnail.trim(),
-      summary: values.summary.trim(),
-      body: values.body,
-    };
-    if (storageError) {
-      setMessage(storageError);
-      return;
-    }
+    setMessage("");
+    startAction(async () => {
+      try {
+        const { error } = await saveContent(resource.slug, item?.id ?? null, changes);
+        if (error) setMessage(error);
+        else router.push(`/admin/${resource.slug}`);
+      } catch {
+        setMessage("저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.");
+      }
+    });
+  }
+
+  function remove() {
+    if (!confirmDelete(item.title)) return;
+    setMessage("");
+    startAction(async () => {
+      try {
+        const { error } = await deleteContent(resource.slug, item.id, true);
+        if (error) setMessage(error);
+      } catch (error) {
+        unstable_rethrow(error); // 삭제에 성공해 목록으로 이동하는 경우
+        setMessage("삭제하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.");
+      }
+    });
+  }
+
+  async function changeThumbnail(event) {
+    const [file] = event.target.files;
+    event.target.value = ""; // 같은 파일을 다시 골라도 동작하게
+    if (!file) return;
+    setMessage("");
+    setUploading(true);
     try {
-      const existing = normalizedSavedItems;
-      writeSavedItems(resource.slug, [...existing.filter(saved => saved.id !== item.id), item]);
-      router.push(`/admin/${resource.slug}`);
+      updateField("thumbnail", await uploadImage(file));
     } catch (error) {
-      setMessage(`콘텐츠를 브라우저에 저장하지 못했습니다: ${error.message}`);
+      setMessage(error.message);
     }
+    setUploading(false);
   }
 
   return (
@@ -267,7 +221,7 @@ export function ContentEditor({ resource, categories, items, initialItem, editId
       <div className="admin-page-heading">
         <div>
           <span className="admin-label">LEVI SYSTEM CMS / {resource.label}</span>
-          <h1>{currentItem ? `${resource.singular} 수정` : `새 ${resource.singular} 등록`}</h1>
+          <h1>{item ? `${resource.singular} 수정` : `새 ${resource.singular} 등록`}</h1>
           <p>사용자 페이지에 표시할 콘텐츠 정보를 입력합니다.</p>
         </div>
         <Link className="btn outline" href={`/admin/${resource.slug}`}>목록으로</Link>
@@ -282,10 +236,23 @@ export function ContentEditor({ resource, categories, items, initialItem, editId
             <span>사용자 페이지 분류 <b aria-hidden="true">*</b></span>
             <select value={values.category} onChange={event => updateField("category", event.target.value)} required>
               <option value="">분류 선택</option>
-              {categories.filter(option => option !== "전체").map(option => (
+              {categoryOptions.map(option => (
                 <option key={option}>{option}</option>
               ))}
             </select>
+          </label>
+          <label className="field">
+            <span>주소 <b aria-hidden="true">*</b></span>
+            <input
+              name="slug"
+              value={values.slug}
+              onChange={event => updateField("slug", event.target.value)}
+              placeholder="영문 소문자·숫자·하이픈"
+              pattern="[a-z0-9\-]+"
+              title="영문 소문자·숫자·하이픈"
+              readOnly={Boolean(item)}
+              required
+            />
           </label>
           <label className="field">
             <span>상태</span>
@@ -293,28 +260,53 @@ export function ContentEditor({ resource, categories, items, initialItem, editId
               {statuses.slice(1).map(option => <option key={option}>{option}</option>)}
             </select>
           </label>
-          <label className="field">
-            <span>날짜</span>
-            <input name="date" value={values.date} onChange={event => updateField("date", event.target.value)} placeholder="YYYY.MM.DD" />
-          </label>
+          {resource.hasDate && (
+            <label className="field">
+              <span>날짜</span>
+              <input name="date" value={values.date} onChange={event => updateField("date", event.target.value)} placeholder="YYYY.MM.DD" />
+            </label>
+          )}
+          <div className="field full">
+            <span>썸네일 이미지</span>
+            <div className="thumbnail-field">
+              {values.thumbnail
+                ? <img src={values.thumbnail} alt="현재 썸네일" />
+                : <span className="thumbnail-empty">이미지 없음</span>}
+              <button
+                type="button"
+                className="btn outline"
+                disabled={uploading}
+                onClick={() => thumbnailRef.current.click()}
+              >
+                <Upload size={14} /> {uploading ? "올리는 중…" : values.thumbnail ? "이미지 변경" : "파일 선택"}
+              </button>
+              {values.thumbnail && (
+                <button type="button" className="btn outline" disabled={uploading} onClick={() => updateField("thumbnail", "")}>
+                  이미지 제거
+                </button>
+              )}
+              <input ref={thumbnailRef} type="file" accept={IMAGE_TYPES.join(",")} hidden onChange={changeThumbnail} />
+            </div>
+            <small className="admin-data-note">JPG, PNG, GIF, WEBP · 10MB 이하</small>
+          </div>
           <label className="field full">
-            <span>썸네일 경로</span>
-            <input name="thumbnail" value={values.thumbnail} onChange={event => updateField("thumbnail", event.target.value)} placeholder="/images/example.jpg" />
-          </label>
-          <label className="field full">
-            <span>요약</span>
+            <span>{resource.summaryLabel}</span>
             <textarea name="summary" rows={3} value={values.summary} onChange={event => updateField("summary", event.target.value)} />
           </label>
           <label className="field full">
-            <span>본문</span>
-            <textarea name="body" rows={10} value={values.body} onChange={event => updateField("body", event.target.value)} placeholder="콘텐츠 본문을 입력하세요." />
+            <span>본문 첫 문단</span>
+            <textarea name="lead" rows={3} value={values.lead} onChange={event => updateField("lead", event.target.value)} />
           </label>
+          <BodyEditor initialHtml={initial.body} onChange={html => updateField("body", html)} onError={setMessage} uploading={uploading} setUploading={setUploading} />
         </div>
         <div className="editor-footer">
-          {message && <p role="status">{message}</p>}
+          {message && <p className="form-error" role="alert">{message}</p>}
+          {item && (
+            <button type="button" className="btn danger" disabled={pending} onClick={remove}>삭제</button>
+          )}
           <div className="form-actions">
             <Link className="btn outline" href={`/admin/${resource.slug}`}>취소</Link>
-            <button className="btn primary" type="submit">{currentItem ? "수정 저장" : "등록 저장"}</button>
+            <button className="btn primary" type="submit" disabled={pending || uploading}>{pending ? "처리 중…" : item ? "수정 저장" : "등록 저장"}</button>
           </div>
         </div>
       </form>

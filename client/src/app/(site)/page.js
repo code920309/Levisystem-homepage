@@ -25,12 +25,15 @@ const HOME_CUSTOMERS = 15;
 
 /* 1·2·3열 카드 폭에 맞는 이미지를 내려받아 원본 사진 세 장의 전송량을 줄입니다. */
 function HomeCardPhoto({ src, alt }) {
+  if (!src) return null;
   return (
     <Image
       src={src}
       alt={alt}
       width={1448}
       height={1086}
+      // DB 사진은 외부 주소(Supabase Storage 등)일 수 있어 최적화 없이 그대로 불러옵니다.
+      unoptimized={!src.startsWith("/")}
       sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1320px) 33vw, 406px"
       style={{ height: "auto" }}
     />

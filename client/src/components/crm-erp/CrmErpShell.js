@@ -14,7 +14,6 @@ import { renderCrmErpView } from "@/components/crm-erp/views";
 import {
   Building2,
   CheckSquare,
-  ChevronDown,
   ClipboardList,
   Eye,
   FileText,
@@ -29,6 +28,7 @@ import {
   ShoppingCart,
   Wrench,
 } from "@/components/icons";
+import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
 
 const MODULE_ICONS = {
   dashboard: LayoutDashboard,
@@ -74,20 +74,14 @@ export default function CrmErpShell({ initialSummary, initialRecordsByModule = {
       <div className="admin-shell">
         <aside className={`admin-sidebar ${mobile ? "show" : ""}`}>
           <div className="admin-brand">
-            <div className="brand-mark">
-              <img
-                src="/images/levi-logo.png"
-                alt="Levi system"
-                style={{ height: 30, width: "auto" }}
-              />
-            </div>
-            <span>CRM / ERP</span>
+            <img
+              src="/images/levi-logo.png"
+              alt="Levi system"
+              width={168} height={30} priority
+             />
           </div>
 
-          <div className="admin-workspace">
-            LEVI SYSTEM 통합 운영
-            <ChevronDown size={14} />
-          </div>
+          <AdminWorkspaceSwitcher activeWorkspace="crm-erp" />
 
           <div style={{ overflowY: "auto", flex: 1 }}>
             {visibleGroups.map(group => (

@@ -38,7 +38,7 @@ export default function ModuleView({ moduleConfig, records = [], onNavigate }) {
             </button>
           ))}
           {moduleConfig.primaryAction && (
-            <button type="button" className="btn primary" disabled title="데이터 연동 후 활성화">
+            <button type="button" className="btn primary" disabled title="등록 화면 준비 중">
               <Plus size={15} />
               {moduleConfig.primaryAction}
             </button>
@@ -63,11 +63,8 @@ export default function ModuleView({ moduleConfig, records = [], onNavigate }) {
                   style={{ textAlign: "center", padding: "48px 16px", color: "#78868a" }}
                 >
                   <b style={{ fontSize: 13, color: "#25373d", marginBottom: 6 }}>
-                    {`${moduleConfig.label} 모듈 구조 준비 완료`}
+                    등록된 데이터가 없습니다
                   </b>
-                  <small style={{ fontSize: 11 }}>
-                    데이터(API/DB) 연결 전 단계입니다. 상단 컬럼 구조에 맞춰 목록과 상세 기능이 연결됩니다.
-                  </small>
                 </td>
               </tr>
             ) : (

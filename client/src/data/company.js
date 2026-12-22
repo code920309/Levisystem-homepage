@@ -7,6 +7,7 @@
 
    값 규칙: 반드시 있어야 하는 항목인데 자료가 없으면 "[확인 필요]" 문자열을 넣습니다. 임의로 만들어 넣지 않습니다. */
 
+import { apiGet } from "@/lib/api";
 import { DataError, createItem, updateItem, deleteItem } from "@/lib/store";
 
 const company = {
@@ -594,9 +595,16 @@ const sections = [
   },
 ];
 
-/** 회사 정보(상호·대표·전화·팩스·이메일·주소·SNS) */
+/** 회사 정보(상호·대표·전화·팩스·이메일·주소·SNS).
+    DB(site_setting 의 company)에 있는 칸은 DB 값을, 없는 칸은 위 company 값을 씁니다.
+    푸터가 모든 페이지에 있어서, API 가 꺼져 있어도 오류 대신 위 값으로 그립니다. */
 export async function getCompany() {
-  return { ...company };
+  try {
+    return { ...company, ...(await apiGet("/company")) };
+  } catch (error) {
+    console.error("회사 정보를 읽지 못해 기본값을 씁니다.", error);
+    return { ...company };
+  }
 }
 
 /** 고객사 이름 목록 */

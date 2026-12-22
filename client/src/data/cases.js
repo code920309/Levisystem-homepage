@@ -14,11 +14,14 @@
    - null 은 "이 글에는 해당 없음"입니다(예: 비교표 글의 배지). 화면에 표시하지 않습니다.
    - 본문 안의 "확인 필요", "[ … ]" 표시는 원본에서 아직 자료를 받지 못한 자리입니다. */
 
+import { fetchContent, fetchContents } from "@/lib/api";
 import { filterItems } from "@/lib/filters";
 import { createItem, updateItem, deleteItem } from "@/lib/store";
 
 const categories = ["전체", "반도체·패키징", "디스플레이", "PCB·FPCB", "전자부품"];
 
+/* 화면은 이제 DB(server API)를 읽습니다. 아래 cases 배열은 화면에 나오지 않으며, DB 로 옮길 원본으로만 남겨 둡니다.
+   맨 아래 만들기·고치기·지우기 함수도 이 배열만 바꾸므로 화면·DB 에 반영되지 않습니다. */
 const cases = [
   {
     id: "nia-plating",
@@ -735,14 +738,13 @@ const cases = [
 
 /** 적용사례 목록. filter.cat(분류), filter.featured(true 면 홈 노출 사례만). 분류 "전체" 또는 빈 값은 거르지 않습니다. */
 export async function getCases(filter = {}) {
-  return filterItems(cases, { cat: filter.cat }).filter(
-    c => !filter.featured || c.featured === true
-  );
+  const items = await fetchContents(filter.featured ? "/projects?featured=true" : "/projects");
+  return filterItems(items, { cat: filter.cat });
 }
 
 /** 적용사례 하나. 없으면 null */
 export async function getCase(id) {
-  return cases.find(c => c.id === id) ?? null;
+  return fetchContent("/projects", id);
 }
 
 /** 분류 칩 목록 */

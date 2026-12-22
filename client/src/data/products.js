@@ -19,6 +19,7 @@
 
 import Link from "next/link";
 
+import { fetchContent, fetchContents } from "@/lib/api";
 import { filterItems } from "@/lib/filters";
 import { createItem, updateItem, deleteItem } from "@/lib/store";
 
@@ -32,6 +33,8 @@ const categories = ["전체", "플라즈마 시스템", "바이오 시스템", "
 //   { key: "gas", label: "가스", options: ["Ar", "O₂", "N₂", "CF₄", "CDA"] },
 // ];
 
+/* 화면은 이제 DB(server API)를 읽습니다. 아래 products 배열은 화면에 나오지 않으며, DB 로 옮길 원본으로만 남겨 둡니다.
+   맨 아래 만들기·고치기·지우기 함수도 이 배열만 바꾸므로 화면·DB 에 반영되지 않습니다. */
 const products = [
   {
     id: "compare",
@@ -1500,12 +1503,12 @@ const products = [
 
 /** 제품 목록. filter = { cat, method, width, gas } (빈 값·"전체"는 거르지 않음). 배열 순서 = 목록·이전/다음 순서 */
 export async function getProducts(filter = {}) {
-  return filterItems(products, filter);
+  return filterItems(await fetchContents("/products"), filter);
 }
 
 /** 제품 하나. 없으면 null */
 export async function getProduct(id) {
-  return products.find(p => p.id === id) ?? null;
+  return fetchContent("/products", id);
 }
 
 /** 분류 칩 목록 */

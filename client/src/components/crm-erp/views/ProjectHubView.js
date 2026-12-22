@@ -2,8 +2,9 @@
 
 /* 프로젝트 관리(핵심 허브) 뷰
    - 상단: 프로젝트 목록 + 16단계 필터
-   - 하단: 프로젝트 통합 상세 허브 스켈레톤 (16단계 진행 타임라인 + 6개 통합 탭) */
-import { useState } from "react";
+   - 하단: 선택한 프로젝트의 통합 상세 허브 (16단계 진행 타임라인 + 6개 통합 탭) */
+import { useRef, useState, useTransition } from "react";
+import { loadProjectHub } from "@/app/crm-erp/actions";
 import { PROJECT_HUB_TABS, PROJECT_STAGES } from "@/config/crmErp";
 import { ArrowRight, Plus } from "@/components/icons";
 
@@ -11,6 +12,9 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
   const [stageFilter, setStageFilter] = useState("ALL");
   const [showHubPreview, setShowHubPreview] = useState(true);
   const [activeTabId, setActiveTabId] = useState(PROJECT_HUB_TABS[0].id);
+  const [selected, setSelected] = useState(null); // { id, hub, error }
+  const [loading, startLoading] = useTransition();
+  const lastRequest = useRef(0);
 
   const columns = moduleConfig.columns || [];
   const activeTab = PROJECT_HUB_TABS.find(t => t.id === activeTabId) || PROJECT_HUB_TABS[0];
@@ -19,6 +23,27 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
     stageFilter === "ALL"
       ? records
       : records.filter(r => r.stageCode === stageFilter);
+
+  const hub = selected?.hub;
+  const tabRows = hub?.tabs[activeTab.id] ?? [];
+  const tabFields = hub ? hub.fields : activeTab.fields;
+
+  function selectProject(id) {
+    const request = ++lastRequest.current;
+    setSelected({ id });
+    setShowHubPreview(true);
+    startLoading(async () => {
+      const result = await loadProjectHub(id);
+      // 빠르게 여러 개를 누르면 마지막에 고른 프로젝트만 보여 줍니다.
+      if (request === lastRequest.current) setSelected({ id, ...result });
+    });
+  }
+
+  function emptyText() {
+    if (loading) return "불러오는 중입니다…";
+    if (!hub) return "위 목록에서 프로젝트를 선택하세요.";
+    return `${activeTab.label} 데이터가 없습니다.`;
+  }
 
   return (
     <>
@@ -48,9 +73,9 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
             className="btn outline"
             onClick={() => setShowHubPreview(v => !v)}
           >
-            {showHubPreview ? "상세 허브 구조 접기" : "상세 허브 구조 보기"}
+            {showHubPreview ? "상세 허브 접기" : "상세 허브 보기"}
           </button>
-          <button type="button" className="btn primary" disabled title="데이터 연동 후 활성화">
+          <button type="button" className="btn primary" disabled title="등록 화면 준비 중">
             <Plus size={15} />
             {moduleConfig.primaryAction}
           </button>
@@ -74,7 +99,7 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
                   style={{ textAlign: "center", padding: "36px 16px", color: "#78868a" }}
                 >
                   <b style={{ fontSize: 13, color: "#25373d", marginBottom: 6 }}>
-                    수주 프로젝트 목록 대기 중
+                    해당하는 프로젝트가 없습니다
                   </b>
                   <small style={{ fontSize: 11 }}>
                     계약 체결/PO 접수 후 등록된 프로젝트가 이곳에 표시되며, 행 선택 시 아래 통합 허브로 연결됩니다.
@@ -83,9 +108,17 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
               </tr>
             ) : (
               filtered.map((row, idx) => (
-                <tr key={row.id || idx}>
-                  {columns.map(col => (
-                    <td key={col}>{row[col] ?? "-"}</td>
+                <tr key={row.id || idx} aria-selected={selected?.id === row.id}>
+                  {columns.map((col, colIdx) => (
+                    <td key={col}>
+                      {colIdx === 0 ? (
+                        <button type="button" className="link-button" onClick={() => selectProject(row.id)}>
+                          {row[col]}
+                        </button>
+                      ) : (
+                        row[col] ?? "-"
+                      )}
+                    </td>
                   ))}
                 </tr>
               ))
@@ -98,7 +131,7 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
         <section className="admin-panel">
           <div className="panel-heading">
             <div>
-              <h2>프로젝트 통합 상세 허브 (구조 미리보기)</h2>
+              <h2>{hub ? hub.title : "프로젝트 통합 상세 허브"}</h2>
               <p>하나의 프로젝트 코드 아래 16단계 진행 상태와 6개 업무 탭이 연결됩니다.</p>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
@@ -112,11 +145,13 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
             </div>
           </div>
 
+          {selected?.error && <p className="notice" role="alert">{selected.error}</p>}
+
           <div className="crm-stage-grid" style={{ marginBottom: 18 }}>
             {PROJECT_STAGES.map(stage => (
               <div
                 key={stage.code}
-                className={`crm-stage-btn${stage.code === "06" ? " is-current" : ""}`}
+                className={`crm-stage-btn${stage.code === hub?.stageCode ? " is-current" : ""}`}
                 style={{ cursor: "default" }}
               >
                 <small>{`${stage.code} / ${stage.phase}`}</small>
@@ -144,7 +179,7 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
 
           {activeTab.fields && (
             <div className="crm-kv-grid">
-              {activeTab.fields.map(([label, desc]) => (
+              {tabFields.map(([label, desc]) => (
                 <div key={label} className="crm-kv-card">
                   <span>{label}</span>
                   <b>{desc}</b>
@@ -164,14 +199,24 @@ export default function ProjectHubView({ moduleConfig, records = [], onNavigate 
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td
-                      colSpan={activeTab.columns.length}
-                      style={{ textAlign: "center", padding: "28px 16px", color: "#859195" }}
-                    >
-                      {`${activeTab.label} 데이터 연동 대기 중`}
-                    </td>
-                  </tr>
+                  {tabRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={activeTab.columns.length}
+                        style={{ textAlign: "center", padding: "28px 16px", color: "#859195" }}
+                      >
+                        {emptyText()}
+                      </td>
+                    </tr>
+                  ) : (
+                    tabRows.map(row => (
+                      <tr key={row.id}>
+                        {activeTab.columns.map(col => (
+                          <td key={col}>{row[col] ?? "-"}</td>
+                        ))}
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

@@ -1,0 +1,97 @@
+"use server";
+/* 관리자 저장·삭제·이미지 올리기. 아직 로그인이 없습니다. 서버 API 가 운영(prod)에서는 /admin 을 열지 않아 저장도 되지 않습니다.
+   로그인을 만들면 여기에서도 권한을 확인해야 합니다. */
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { ApiError, apiRequest } from "@/lib/api";
+import { resources, STATUS_LABELS } from "./_lib/resources";
+
+const FIELDS = ["title", "slug", "category", "status", "date", "thumbnail", "summary", "lead", "body"];
+
+/** changes = 바뀐 칸만(새 글이면 전부). 반환: { error } 또는 {} */
+export async function saveContent(resourceSlug, id, changes) {
+  const resource = Object.hasOwn(resources, resourceSlug) ? resources[resourceSlug] : null;
+  const validId = id === null || Number.isSafeInteger(id);
+  if (!resource || !validId || !changes || typeof changes !== "object") return { error: "잘못된 요청입니다." };
+
+  const values = {};
+  for (const field of FIELDS) {
+    if (changes[field] === undefined) continue;
+    if (typeof changes[field] !== "string") return { error: "잘못된 요청입니다." };
+    values[field] = field === "body" ? changes[field] : changes[field].trim();
+  }
+  if (values.title === "" || values.category === "") {
+    return { error: "콘텐츠명과 사용자 페이지 분류를 입력해 주세요." };
+  }
+  if (values.slug !== undefined && !/^[a-z0-9-]+$/.test(values.slug)) {
+    return { error: "주소는 영문 소문자·숫자·하이픈만 쓸 수 있습니다." };
+  }
+  if (values.date && !/^\d{4}\.\d{2}\.\d{2}$/.test(values.date)) {
+    return { error: "날짜는 YYYY.MM.DD 형식으로 입력해 주세요." };
+  }
+
+  const body = {};
+  if (values.title !== undefined) body.title = values.title;
+  if (values.slug !== undefined) body.slug = values.slug;
+  if (values.category !== undefined) body[resource.categoryField] = values.category;
+  if (values.summary !== undefined) body[resource.summaryField] = values.summary;
+  if (values.lead !== undefined) body.lead = values.lead || null;
+  if (values.thumbnail !== undefined) body.thumbnailUrl = values.thumbnail || null;
+  if (values.body !== undefined) body.body = values.body;
+  if (values.date !== undefined && resource.hasDate) {
+    body.publishedAt = values.date ? values.date.replaceAll(".", "-") : null;
+  }
+  if (values.status !== undefined) {
+    const code = Object.keys(STATUS_LABELS).find(key => STATUS_LABELS[key] === values.status);
+    if (!code) return { error: "잘못된 상태입니다." };
+    body.status = code;
+  }
+
+  try {
+    await apiRequest(id === null ? `/admin/${resource.slug}` : `/admin/${resource.slug}/${id}`, {
+      method: id === null ? "POST" : "PATCH",
+      body,
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) return { error: "이미 쓰고 있는 주소입니다." };
+    if (error instanceof ApiError && error.status < 500) return { error: error.message };
+    console.error(error);
+    return { error: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  revalidatePath("/", "layout"); // 공개 화면의 목록·상세도 새로 읽습니다.
+  return {};
+}
+
+/** 글 삭제(되돌릴 수 없음). backToList 면 목록 화면으로 옮깁니다. 반환: { error } 또는 {} */
+export async function deleteContent(resourceSlug, id, backToList = false) {
+  if (!Object.hasOwn(resources, resourceSlug) || !Number.isSafeInteger(id)) return { error: "잘못된 요청입니다." };
+  try {
+    await apiRequest(`/admin/${resourceSlug}/${id}`, { method: "DELETE" });
+  } catch (error) {
+    // 이미 지워진 글(404)은 지운 것으로 봅니다.
+    if (!(error instanceof ApiError && error.status === 404)) {
+      console.error(error);
+      return { error: "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    }
+  }
+  revalidatePath("/", "layout");
+  if (backToList) redirect(`/admin/${resourceSlug}`);
+  return {};
+}
+
+/** 이미지 한 장 올리기. form 의 file 칸. 반환: { url } 또는 { error } */
+export async function saveImage(form) {
+  const file = form instanceof FormData ? form.get("file") : null;
+  if (!(file instanceof File)) return { error: "이미지 파일을 선택해 주세요." };
+  const body = new FormData();
+  body.append("file", file);
+  try {
+    const { url } = await apiRequest("/admin/uploads", { method: "POST", body });
+    return { url };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) return { error: error.message };
+    if (error instanceof ApiError && error.status === 413) return { error: "이미지는 10MB 이하만 올릴 수 있습니다." };
+    console.error(error);
+    return { error: "이미지를 올리지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+}
