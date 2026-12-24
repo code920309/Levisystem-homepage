@@ -7365,6 +7365,14 @@ html[lang="en"] .lv-site .lv-btn {
   padding: 20px
 }
 
+.lv-kakao-map {
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+  border: 1px solid var(--line2);
+  overflow: hidden;
+  background: var(--stone)
+}
+
 .lv-map svg {
   color: var(--accent)
 }

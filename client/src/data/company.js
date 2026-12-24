@@ -9,6 +9,7 @@
 
 import { apiGet } from "@/lib/api";
 import { DataError, createItem, updateItem, deleteItem } from "@/lib/store";
+import KakaoMap from "@/components/KakaoMap";
 
 const company = {
   name: "(주)리바이시스템",
@@ -483,25 +484,31 @@ const sections = [
     lead: "샘플 접수와 방문 상담은 아래 주소로 연락 후 방문해 주세요.",
     body: (
       <>
-        <div className="lv-map" role="img" aria-label="지도 자리">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="lucide lucide-map-pin"
-          >
-            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <b style={{ color: "var(--ink)" }}>경기도 수원시 권선구 오목천로152번길 40, 608호</b>
-          <span>카카오맵·네이버 지도 삽입 자리</span>
-        </div>
+        <KakaoMap
+          address="경기도 수원시 권선구 오목천로152번길 40"
+          label="(주)리바이시스템"
+          fallback={
+            <div className="lv-map" role="img" aria-label="지도 자리">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="lucide lucide-map-pin"
+              >
+                <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <b style={{ color: "var(--ink)" }}>경기도 수원시 권선구 오목천로152번길 40, 608호</b>
+              <span>카카오맵·네이버 지도 삽입 자리</span>
+            </div>
+          }
+        />
         <div className="lv-auto">
           <div className="lv-pane">
             <svg
