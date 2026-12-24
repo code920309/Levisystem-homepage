@@ -19,6 +19,8 @@ import {
   FileText,
   FolderOpen,
   LayoutDashboard,
+  LockKeyhole,
+  LogOut,
   Menu,
   MessageSquare,
   Package,
@@ -29,6 +31,7 @@ import {
   Wrench,
 } from "@/components/icons";
 import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
+import { logout } from "@/app/admin-login/actions";
 
 const MODULE_ICONS = {
   dashboard: LayoutDashboard,
@@ -45,14 +48,30 @@ const MODULE_ICONS = {
   system: Shield,
 };
 
-export default function CrmErpShell({ initialSummary, initialRecordsByModule = {} }) {
+/* 서버 페이지가 넘겨 주는 값
+   allowedModules = 로그인한 관리자가 조회 권한을 가진 모듈 id. 없는 모듈은 메뉴에서 숨깁니다
+                    (안내용. 실제로 막는 것은 Spring). 넘기지 않으면 모두 보입니다.
+   userName·roleNames = 로그인한 관리자 이름과 실제 역할 이름 */
+export default function CrmErpShell({
+  initialSummary,
+  initialRecordsByModule = {},
+  allowedModules,
+  userName,
+  roleNames,
+}) {
   const [role, setRole] = useState(CRM_ERP_ROLES[0]);
   const [activeId, setActiveId] = useState("dashboard");
   const [mobile, setMobile] = useState(false);
 
-  const visibleGroups = getVisibleGroupsForRole(role);
+  // 시안 역할(role) 필터와 실제 권한(allowedModules) 필터를 함께 적용합니다.
+  const visibleGroups = getVisibleGroupsForRole(role)
+    .map(group => ({
+      ...group,
+      items: allowedModules ? group.items.filter(item => allowedModules.includes(item.id)) : group.items,
+    }))
+    .filter(group => group.items.length > 0);
   const visibleIds = visibleGroups.flatMap(g => g.items.map(i => i.id));
-  const currentId = visibleIds.includes(activeId) ? activeId : "dashboard";
+  const currentId = visibleIds.includes(activeId) ? activeId : (visibleIds[0] ?? "dashboard");
   const activeModule = getCrmErpModule(currentId);
 
   function navigate(nextId) {
@@ -63,7 +82,9 @@ export default function CrmErpShell({ initialSummary, initialRecordsByModule = {
 
   function changeRole(nextRole) {
     setRole(nextRole);
-    const nextIds = getVisibleGroupsForRole(nextRole).flatMap(g => g.items.map(i => i.id));
+    const nextIds = getVisibleGroupsForRole(nextRole)
+      .flatMap(g => g.items.map(i => i.id))
+      .filter(id => !allowedModules || allowedModules.includes(id));
     if (!nextIds.includes(currentId)) {
       navigate("dashboard");
     }
@@ -108,16 +129,27 @@ export default function CrmErpShell({ initialSummary, initialRecordsByModule = {
 
           <div className="sidebar-bottom">
             <div className="user-mini">
-              <div className="avatar">L</div>
+              <div className="avatar">{userName?.slice(0, 1) || "L"}</div>
               <div>
-                <b>운영 워크스페이스</b>
-                <small>{role}</small>
+                <b>{userName || "운영 워크스페이스"}</b>
+                <small>{roleNames || role}</small>
               </div>
             </div>
             <Link className="side-link" href="/admin">
               <PanelTop size={16} />
               홈페이지 CMS (/admin)
             </Link>
+            <Link className="side-link" href="/admin-password">
+              <LockKeyhole size={16} />
+              비밀번호 변경
+            </Link>
+            {/* 로그아웃은 서버 세션을 끝내야 하므로 링크가 아니라 서버 액션(POST)입니다. */}
+            <form action={logout} style={{ display: "contents" }}>
+              <button type="submit" className="side-link">
+                <LogOut size={16} />
+                로그아웃
+              </button>
+            </form>
           </div>
         </aside>
 

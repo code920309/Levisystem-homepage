@@ -1,10 +1,19 @@
 "use server";
-/* 관리자 저장·삭제·이미지 올리기. 아직 로그인이 없습니다. 서버 API 가 운영(prod)에서는 /admin 을 열지 않아 저장도 되지 않습니다.
-   로그인을 만들면 여기에서도 권한을 확인해야 합니다. */
+/* 관리자 저장·삭제·이미지 올리기. 서버 API 가 운영(prod)에서는 /admin 을 열지 않아 저장도 되지 않습니다.
+
+   권한 확인 순서
+   1. 여기(authorize): 로그인했는지, 그 메뉴의 등록·수정·삭제 권한이 있는지. 서버 액션은 누구나 직접 호출할 수 있는
+      POST 주소라서 화면에서 버튼을 숨기는 것만으로는 막을 수 없습니다.
+   2. Spring 서버: 같은 권한을 다시 확인합니다(여기를 고치다 실수해도 데이터는 보호됨).
+   로그인이 만료되면 apiRequest 가 로그인 화면으로 보냅니다(redirect). try/catch 가 그 신호를 삼키지 않도록
+   catch 첫 줄에서 unstable_rethrow 로 다시 던집니다. */
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { ApiError, apiRequest } from "@/lib/api";
+import { authorize, WORKSPACES } from "@/lib/auth";
 import { resources, STATUS_LABELS } from "./_lib/resources";
+
+const NO_PERMISSION = "이 작업을 할 권한이 없습니다.";
 
 const FIELDS = ["title", "slug", "category", "status", "date", "thumbnail", "summary", "lead", "body"];
 
@@ -13,6 +22,8 @@ export async function saveContent(resourceSlug, id, changes) {
   const resource = Object.hasOwn(resources, resourceSlug) ? resources[resourceSlug] : null;
   const validId = id === null || Number.isSafeInteger(id);
   if (!resource || !validId || !changes || typeof changes !== "object") return { error: "잘못된 요청입니다." };
+  const auth = await authorize(WORKSPACES.CMS, resource.slug, id === null ? "create" : "edit");
+  if (auth.error) return { error: auth.error };
 
   const values = {};
   for (const field of FIELDS) {
@@ -53,6 +64,8 @@ export async function saveContent(resourceSlug, id, changes) {
       body,
     });
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof ApiError && error.status === 403) return { error: NO_PERMISSION };
     if (error instanceof ApiError && error.status === 409) return { error: "이미 쓰고 있는 주소입니다." };
     if (error instanceof ApiError && error.status < 500) return { error: error.message };
     console.error(error);
@@ -65,9 +78,13 @@ export async function saveContent(resourceSlug, id, changes) {
 /** 글 삭제(되돌릴 수 없음). backToList 면 목록 화면으로 옮깁니다. 반환: { error } 또는 {} */
 export async function deleteContent(resourceSlug, id, backToList = false) {
   if (!Object.hasOwn(resources, resourceSlug) || !Number.isSafeInteger(id)) return { error: "잘못된 요청입니다." };
+  const auth = await authorize(WORKSPACES.CMS, resourceSlug, "delete");
+  if (auth.error) return { error: auth.error };
   try {
     await apiRequest(`/admin/${resourceSlug}/${id}`, { method: "DELETE" });
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof ApiError && error.status === 403) return { error: NO_PERMISSION };
     // 이미 지워진 글(404)은 지운 것으로 봅니다.
     if (!(error instanceof ApiError && error.status === 404)) {
       console.error(error);
@@ -83,12 +100,17 @@ export async function deleteContent(resourceSlug, id, backToList = false) {
 export async function saveImage(form) {
   const file = form instanceof FormData ? form.get("file") : null;
   if (!(file instanceof File)) return { error: "이미지 파일을 선택해 주세요." };
+  // Spring 의 POST /admin/uploads 와 같은 규칙: 콘텐츠 메뉴 하나라도 등록 또는 수정 권한이 있으면 됩니다.
+  const auth = await authorize(WORKSPACES.CMS, [...Object.keys(resources), "media"], ["create", "edit"]);
+  if (auth.error) return { error: auth.error };
   const body = new FormData();
   body.append("file", file);
   try {
     const { url } = await apiRequest("/admin/uploads", { method: "POST", body });
     return { url };
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof ApiError && error.status === 403) return { error: NO_PERMISSION };
     if (error instanceof ApiError && error.status === 400) return { error: error.message };
     if (error instanceof ApiError && error.status === 413) return { error: "이미지는 10MB 이하만 올릴 수 있습니다." };
     console.error(error);

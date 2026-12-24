@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.levisystem.server.auth.security.Action;
+import com.levisystem.server.auth.security.RequirePermission;
+import com.levisystem.server.auth.security.Workspace;
 import com.levisystem.server.common.table.TablePage;
 import com.levisystem.server.common.table.TableResource;
 import com.levisystem.server.common.table.TableService;
@@ -26,7 +29,10 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * 사내 CRM + ERP 통합 운영 API.
- * 아직 로그인이 없어 누구나 호출할 수 있으므로 운영(prod)에서는 열지 않습니다. 인증을 붙인 뒤 @Profile 을 지우세요.
+ *
+ * <p>모든 요청은 AuthInterceptor 가 로그인(401)과 메서드의 {@link RequirePermission} 메뉴 권한(403)을 먼저 확인합니다.
+ * 세부 자원(예: quote-items)이 어느 메뉴 권한을 따르는지는 MenuKeys 에 있습니다.
+ * 운영(prod)에서는 인증·권한 테스트를 마칠 때까지 열지 않습니다. 확인이 끝나면 AuthController 와 함께 @Profile 을 지우세요.
  */
 @Profile("!prod")
 @RestController
@@ -76,45 +82,53 @@ public class ERPController {
     private final CrmErpViewService views;
 
     @GetMapping("/summary")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "dashboard", action = Action.VIEW)
     public Map<String, Object> summary() {
         return views.getSummary();
     }
 
     /** 화면 메뉴별 목록 (여러 테이블을 합친 값) */
     @GetMapping("/modules/{moduleId}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{moduleId}", action = Action.VIEW)
     public List<Map<String, Object>> module(@PathVariable String moduleId) {
         return views.getModule(moduleId);
     }
 
     /** 프로젝트 통합 상세 허브 */
     @GetMapping("/projects/{id}/hub")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "projects", action = Action.VIEW)
     public Map<String, Object> projectHub(@PathVariable long id) {
         return views.getProjectHub(id);
     }
 
     @GetMapping("/{resource}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.VIEW)
     public TablePage list(@PathVariable String resource, @RequestParam Map<String, String> query) {
         return tables.list(resource(resource), query);
     }
 
     @GetMapping("/{resource}/{id}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.VIEW)
     public Map<String, Object> get(@PathVariable String resource, @PathVariable String id) {
         return tables.get(resource(resource), id);
     }
 
     @PostMapping("/{resource}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> create(@PathVariable String resource, @RequestBody Map<String, Object> body) {
         return tables.create(resource(resource), body);
     }
 
     @PatchMapping("/{resource}/{id}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.EDIT)
     public Map<String, Object> update(@PathVariable String resource, @PathVariable String id,
             @RequestBody Map<String, Object> body) {
         return tables.update(resource(resource), id, body);
     }
 
     @DeleteMapping("/{resource}/{id}")
+    @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.DELETE)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String resource, @PathVariable String id) {
         tables.delete(resource(resource), id);
