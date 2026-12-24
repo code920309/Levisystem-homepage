@@ -8146,3 +8146,178 @@ html[lang="en"] .lv-site .lv-btn {
     --lv-logo-h: 28px
   }
 }
+
+.crm-crud-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 25 29 / 58%);
+}
+
+.crm-crud-dialog {
+  width: min(920px, 100%);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  padding: 22px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 24%);
+}
+
+.crm-crud-dialog .panel-heading {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.crm-crud-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 14px;
+}
+
+.crm-crud-fields > .field > label {
+  color: #34484d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.crm-crud-fields .field.full {
+  grid-column: 1 / -1;
+}
+
+.crm-crud-fields .crm-crud-checkbox {
+  display: block;
+  align-self: center;
+}
+
+.crm-crud-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #34484d;
+  cursor: pointer;
+}
+
+.crm-crud-fields .crm-crud-checkbox input {
+  width: 16px;
+  height: 16px;
+}
+
+.crm-crud-fields .crm-crud-checkbox span {
+  margin: 0;
+}
+
+.crm-crud-load-more {
+  justify-self: start;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  color: #1f5e99;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.crm-crud-load-more:disabled {
+  color: #78868a;
+  cursor: wait;
+}
+
+.crm-crud-footer {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #e7ecec;
+}
+
+.crm-crud-error {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #e4b5b0;
+  border-radius: 4px;
+  background: #fff5f3;
+  color: #9e352d;
+  font-size: 12px;
+}
+
+.crm-crud-loading {
+  padding: 18px 0;
+  color: #52646a;
+  font-size: 13px;
+}
+
+.crm-crud-record-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.crm-crud-pagination,
+.crm-crud-row-actions,
+.crm-crud-tab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crm-crud-pagination {
+  padding-bottom: 1px;
+  color: #52646a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.crm-crud-row-actions .btn {
+  min-height: 30px;
+  padding: 5px 8px;
+}
+
+.btn.outline.danger {
+  border-color: #d7aaa5;
+  color: #a33b32;
+}
+
+.btn.outline.danger:hover {
+  background: #fff2f0;
+}
+
+.crm-crud-tab-toolbar {
+  justify-content: flex-end;
+  margin: 0 0 12px;
+}
+
+@media (max-width: 767px) {
+  .crm-crud-backdrop {
+    padding: 8px;
+  }
+
+  .crm-crud-dialog {
+    max-height: 96vh;
+    padding: 16px;
+  }
+
+  .crm-crud-fields,
+  .crm-crud-record-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crm-crud-footer {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .crm-crud-footer > div {
+    display: none;
+  }
+
+  .crm-crud-tab-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+}

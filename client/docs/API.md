@@ -152,21 +152,25 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 | 메뉴 | 필드 |
 |---|---|
 | `customers` | `companyName` `customerType` `industry` `contactName` `phone` `lastActivityAt` |
-| `inquiries` | `inquiryNo` `sourceChannel` `companyName` `subject` `feasibilityStatus` `stageCode` `status` |
-| `contracts` | `documentNo` `kind` `companyName` `itemName` `amount` `currencyCode` `paymentTerms` `status` (계약 + 아직 계약되지 않은 견적) |
-| `projects` | `projectCode` `companyName` `equipmentName` `productionMethod` `stageCode` `stageName` `dueDate` `status` |
+| `inquiries` | `inquiryNo` `sourceChannel` `companyName` `subject` `feasibilityStatus` `stageCode` `status` `desiredDueDate` `nextActionAt` `assigneeName` |
+| `contracts` | `documentNo` `kind` `companyName` `itemName` `contractAmount` `amountExcludingTax` `taxAmount` `totalAmount` `currencyCode` `paymentTerms` `status` (계약 + 아직 계약되지 않은 견적) |
+| `projects` | `projectCode` `projectName` `companyName` `equipmentName` `productionMethod` `stageCode` `stageName` `dueDate` `status` |
 | `bom` | `itemCode` `itemName` `specification` `unit` `reservedQty` `requiredQty` `onHandQty` `minimumStockQty` `shortage` |
 | `purchases` | `poNo` `orderType` `supplierName` `projectCode` `orderedQty` `receivedQty` `expectedAt` `status` |
 | `production-qc` | `projectCode` `equipmentName` `stageCode` `stageName` `inspectionType` `inspectionResult` `fatAt` `deliveryDate` `deliveryStatus` `satAt` (10단계 이상) |
 | `as-tickets` | `ticketNo` `companyName` `serialNo` `symptom` `priority` `assigneeName` `status` |
-| `settlements` | `projectCode` `settlementType` `category` `plannedAmount` `actualAmount` `transactionDate` `invoiceNo` `status` |
+| `settlements` | `projectCode` `settlementType` `category` `plannedAmount` `actualAmount` `currencyCode` `transactionDate` `invoiceNo` `status` |
 | `documents` | `documentType` `fileName` `fileUrl` `projectCode` `versionNo` `uploaderName` `uploadedAt` |
 | `system` | `integrationKey` `providerName` `rolloutPhase` `status` `lastSyncedAt` |
 
+- `contracts` 의 견적 행은 `amountExcludingTax`, `taxAmount`, `totalAmount` 를 반환하고 `contractAmount` 는 `null` 입니다. 계약 행은 반대로 `contractAmount` 를 반환하며 견적 금액 세 필드는 `null` 입니다. 모든 금액은 원화 기준입니다.
+- 프로젝트 허브의 `paymentTerms` 와 `settlements` 항목에도 해당 금액의 `currencyCode` 가 포함됩니다.
+- 상태 코드는 DB 원문을 기준으로 화면에서 한국어로 표시합니다. 주요 허용 값은 문의 상태 `NEW`, `ASSIGNED`, `IN_PROGRESS`, `QUALIFIED`, `CONVERTED`, `LOST`, `CLOSED`; 프로젝트 상태 `PLANNED`, `ACTIVE`, `ON_HOLD`, `COMPLETED`, `CANCELLED`; 납품 상태 `PLANNED`, `DELIVERED`, `INSTALLED`, `SAT_DONE`; A/S 우선순위 `LOW`, `NORMAL`, `HIGH`, `URGENT` 입니다. 화면에 등록되지 않은 코드는 원문 그대로 표시합니다.
+- 문서 화면은 업로드 경로 형식(`/uploads/{UUID}.{jpg|png|gif|webp}`)의 `fileUrl`만 새 창 링크로 엽니다. 그 외 경로는 링크로 취급하지 않습니다.
 - `bom.requiredQty` 는 승인된 BOM 에서 아직 쓰지 않은 수량이고, 현재고가 `requiredQty` 나 안전재고보다 적으면 `shortage` 가 `true` 입니다.
 - `purchases.receivedQty` 는 합격 수량(`accepted_qty`)의 합입니다.
 
-`/projects/{id}/hub` 는 `project`(객체)와 `paymentTerms` `bomItems` `purchases` `productionRecords` `inspections` `settlements` `asTickets`(배열)를 돌려줍니다.
+`/projects/{id}/hub` 는 `project`(객체)와 `paymentTerms` `bomItems` `purchases` `productionRecords` `inspections` `equipments` `deliveries` `settlements` `asTickets`(배열)를 돌려줍니다. `project`에는 프로젝트/계약 ID가 포함되며, 연결된 계약이 있으면 `project.currencyCode`도 포함됩니다. 금액은 원화 기준입니다.
 
 ### 자원
 
@@ -207,6 +211,22 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 
 - `project-stages` 는 `id`(단계 코드 `01`~`16`)를 직접 보내 등록합니다.
 - `integrations` 의 `secret_ref` 는 주고받지 않습니다.
+- 견적·계약·발주·정산 자원의 `currencyCode` 는 `KRW` 만 허용합니다. 생략 시 DB 기본값 `KRW` 를 사용하며 다른 통화 코드를 보내면 `400` 입니다.
+
+### 화면 CRUD
+
+| 요청 | 설명 |
+|---|---|
+| `GET /{resource}?page={0부터}&size={1~200}` | 페이지 단위 목록 |
+| `GET /{resource}/{id}` | 레코드 조회 |
+| `POST /{resource}` | 레코드 등록 |
+| `PATCH /{resource}/{id}` | 보낸 필드 수정 |
+| `DELETE /{resource}/{id}` | 실제 삭제(되돌릴 수 없음) |
+
+- CRM/ERP Client는 16단계 핵심 업무와 필수 하위 리소스에 CRUD 폼을 제공한다. 등록·수정은 한 레코드 단위로 각각 저장하며 여러 테이블을 원자적으로 저장하지 않는다.
+- 연결된 레코드가 있는 삭제는 DB 외래 키 제약으로 거절될 수 있다. Client는 삭제 전 확인을 받고 서버 오류를 표시한다.
+- 재고 수불/입고 데이터는 현재고를 자동 계산하거나 변경하지 않는다. 재고 잔액과 수불 이력은 각각 입력해야 한다.
+- CRUD API는 인증을 추가하기 전까지 운영 프로파일에서 비활성화되어 있다.
 
 ## 5. 오류
 
@@ -227,7 +247,7 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 | 공개 페이지 | 조회 연결 |
 | `/admin` 콘텐츠 4종 | 목록·등록·수정·삭제·이미지 올리기 연결 |
 | `/admin/activity` | 조회 연결 |
-| `/crm-erp` 대시보드·메뉴 11개·프로젝트 허브 | 조회 연결 (등록·수정 화면 없음) |
+| `/crm-erp` 대시보드·메뉴 11개·프로젝트 허브 | 조회 및 핵심 업무 CRUD 연결 |
 | `/request` 견적·상담 신청 | 연결 안 됨 |
 | `/admin-login` | 로그인 API 없음 |
 
