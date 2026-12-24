@@ -1,5 +1,6 @@
 {
     "liveServer.settings.port": 5502,
+    "java.compile.nullAnalysis.mode": "automatic",
     "java.configuration.updateBuildConfiguration": "interactive",
     "python.terminal.useEnvFile": true
 }

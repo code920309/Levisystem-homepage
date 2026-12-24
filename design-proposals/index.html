@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>리바이시스템 메인 UI 리디자인 시안 10종 비교 뷰어</title>
+  <link rel="stylesheet" href="../폰트/fonts.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Pretendard Variable', sans-serif; background: #F4F6FA; color: #0F172A; }
+    .studio { display: grid; grid-template-columns: 340px 1fr; height: 100vh; overflow: hidden; }
+    .sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .sidebar-head small {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0052CC;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .sidebar-head h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .sidebar-head p { font-size: 12.5px; color: #64748B; margin-top: 4px; line-height: 1.5; }
+    .list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item:hover { border-color: #94A3B8; background: #F8FAFC; }
+    .item.is-active {
+      border-color: #0052CC;
+      background: #F4F8FF;
+      box-shadow: 0 4px 14px rgba(0, 82, 204, 0.08);
+    }
+    .item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .item-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0052CC;
+    }
+    .swatches { display: flex; gap: 4px; }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+    }
+    .item strong { font-size: 14.5px; font-weight: 700; color: #0F172A; }
+    .item span.sub { font-size: 12px; color: #475569; line-height: 1.45; }
+    .item span.font {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .stage { display: flex; flex-direction: column; overflow: hidden; }
+    .toolbar {
+      height: 60px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .toolbar-info { display: flex; flex-direction: column; min-width: 0; }
+    .toolbar-info strong { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toolbar-info span { font-size: 12px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .vp-group {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .vp-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .vp-btn.is-on { background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .open-btn:hover { background: #0052CC; }
+
+    .canvas {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: auto;
+      background: #E9EEF5;
+    }
+    .frame-wrap {
+      width: 100%;
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      transition: width 0.25s ease;
+    }
+    .frame-wrap.tablet { width: 820px; max-width: 100%; }
+    .frame-wrap.mobile { width: 390px; max-width: 100%; }
+    iframe { width: 100%; height: 100%; border: 0; background: #FFFFFF; }
+
+    @media (max-width: 960px) {
+      .studio { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      .sidebar { max-height: 220px; border-right: 0; border-bottom: 1px solid #E2E8F0; }
+      .list { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+      .item { min-width: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <small>LEVI SYSTEM · UI PROPOSALS</small>
+        <h1>메인 UI 디자인 시안 10종</h1>
+        <p>기존 레이아웃 구조 유지 · 화이트 베이스 · 반도체/기계 산업 특화 컬러 &amp; 상업용 무료 폰트</p>
+      </div>
+      <div class="list" id="proposalList">
+        
+          <button type="button" class="item is-active" data-index="0">
+            <div class="item-top">
+              <span class="item-num">OPTION 01</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F6F9FC"></span><span class="swatch" style="background:#0052CC"></span><span class="swatch" style="background:#0B1628"></span>
+              </div>
+            </div>
+            <strong>클린룸 코발트 · Cleanroom Cobalt</strong>
+            <span class="sub">정밀 반도체 장비 표준 · 화이트 & 클린룸 블루</span>
+            <span class="font">Pretendard Variable + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="1">
+            <div class="item-top">
+              <span class="item-num">OPTION 02</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F9F8FF"></span><span class="swatch" style="background:#5B3DF5"></span><span class="swatch" style="background:#121020"></span>
+              </div>
+            </div>
+            <strong>플라즈마 이온 바이올렛 · Plasma Ion Violet</strong>
+            <span class="sub">실제 챔버 방전광 기반 · 딥테크 바이올렛</span>
+            <span class="font">Wanted Sans Variable + JetBrains Mono</span>
+          </button>
+          <button type="button" class="item" data-index="2">
+            <div class="item-top">
+              <span class="item-num">OPTION 03</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F5F8FA"></span><span class="swatch" style="background:#0284C7"></span><span class="swatch" style="background:#0C1821"></span>
+              </div>
+            </div>
+            <strong>웨이퍼 팹 시안 · Wafer Fab Cyan & Titanium</strong>
+            <span class="sub">노광·식각 클린룸 · 시안 & 티타늄 그레이</span>
+            <span class="font">SUIT Variable + Space Grotesk + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="3">
+            <div class="item-top">
+              <span class="item-num">OPTION 04</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F6F9F8"></span><span class="swatch" style="background:#005EB8"></span><span class="swatch" style="background:#178A47"></span>
+              </div>
+            </div>
+            <strong>리바이 시그니처 듀얼 · Levi Brand Dual (Cobalt & Emerald)</strong>
+            <span class="sub">로고 컬러 일체화 · 코발트 & 에메랄드</span>
+            <span class="font">Pretendard Variable + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="4">
+            <div class="item-top">
+              <span class="item-num">OPTION 05</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F8F9FA"></span><span class="swatch" style="background:#0044FF"></span><span class="swatch" style="background:#090A0D"></span>
+              </div>
+            </div>
+            <strong>스위스 인더스트리얼 그리드 · Swiss Precision Grid</strong>
+            <span class="sub">건축적 헤어라인 · 카본 블랙 & 블루프린트</span>
+            <span class="font">IBM Plex Sans KR + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="5">
+            <div class="item-top">
+              <span class="item-num">OPTION 06</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F4F6FA"></span><span class="swatch" style="background:#4338CA"></span><span class="swatch" style="background:#0F1424"></span>
+              </div>
+            </div>
+            <strong>아노다이징 스틸 & 인디고 · Anodized Steel & Electric Indigo</strong>
+            <span class="sub">중후한 장비 명가 · 메탈릭 슬레이트 & 인디고</span>
+            <span class="font">Paperlogy (제목) + Pretendard Variable + JetBrains Mono</span>
+          </button>
+          <button type="button" class="item" data-index="6">
+            <div class="item-top">
+              <span class="item-num">OPTION 07</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F5FAFA"></span><span class="swatch" style="background:#0F766E"></span><span class="swatch" style="background:#102022"></span>
+              </div>
+            </div>
+            <strong>클린테크 틸 · 반도체·바이오 · Clean-Tech Teal & Graphite</strong>
+            <span class="sub">무균 클린룸 무드 · 딥 틸 & 아이스 화이트</span>
+            <span class="font">SUIT Variable + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="7">
+            <div class="item-top">
+              <span class="item-num">OPTION 08</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F7F7F8"></span><span class="swatch" style="background:#D95300"></span><span class="swatch" style="background:#111214"></span>
+              </div>
+            </div>
+            <strong>모노크롬 & 레이저 앰버 · Monochrome & Laser Amber</strong>
+            <span class="sub">FA 생산자동화·로보틱스 · 카본 & 레이저 오렌지</span>
+            <span class="font">Freesentation (제목) + Pretendard Variable + JetBrains Mono</span>
+          </button>
+          <button type="button" class="item" data-index="8">
+            <div class="item-top">
+              <span class="item-num">OPTION 09</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#F3F6FB"></span><span class="swatch" style="background:#1D4ED8"></span><span class="swatch" style="background:#0A152E"></span>
+              </div>
+            </div>
+            <strong>엔터프라이즈 사파이어 · Enterprise Sapphire & Ice Silver</strong>
+            <span class="sub">글로벌 Tier-1 공급사 무드 · 딥 네이비 & 아이스 실버</span>
+            <span class="font">Wanted Sans Variable + Space Grotesk + IBM Plex Mono</span>
+          </button>
+          <button type="button" class="item" data-index="9">
+            <div class="item-top">
+              <span class="item-num">OPTION 10</span>
+              <div class="swatches">
+                <span class="swatch" style="background:#FFFFFF"></span><span class="swatch" style="background:#FAFAFC"></span><span class="swatch" style="background:#4338CA"></span><span class="swatch" style="background:#A855F7"></span>
+              </div>
+            </div>
+            <strong>네오 에디토리얼 딥테크 · Neo-Editorial Deep-Tech</strong>
+            <span class="sub">2026 차세대 딥테크 무드 · 퓨어 화이트 & 퀀텀 플라즈마</span>
+            <span class="font">Paperlogy (제목) + SUIT Variable (본문) + Space Grotesk</span>
+          </button>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <div class="toolbar">
+        <div class="toolbar-info">
+          <strong id="activeTitle">OPTION 01 · 클린룸 코발트 (Cleanroom Cobalt)</strong>
+          <span id="activeDesc">ASML·어플라이드 머티어리얼즈 스타일의 정밀 반도체 표준 디자인. 순백 바탕 위 차가운 클린룸 아이스 톤과 코발트 블루 포인트로 기술 신뢰감을 극대화했습니다.</span>
+        </div>
+        <div class="toolbar-actions">
+          <div class="vp-group">
+            <button type="button" class="vp-btn is-on" data-vp="desktop">Desktop</button>
+            <button type="button" class="vp-btn" data-vp="tablet">Tablet</button>
+            <button type="button" class="vp-btn" data-vp="mobile">Mobile</button>
+          </div>
+          <a id="openDirect" href="design-01.html" target="_blank" class="open-btn">새 탭에서 크게 보기 ↗</a>
+        </div>
+      </div>
+
+      <div class="canvas">
+        <div class="frame-wrap" id="frameWrap">
+          <iframe id="previewFrame" src="design-01.html" title="시안 미리보기"></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROPOSALS = [{"id":"01","file":"design-01.html","name":"Cleanroom Cobalt","titleKo":"클린룸 코발트","desc":"ASML·어플라이드 머티어리얼즈 스타일의 정밀 반도체 표준 디자인. 순백 바탕 위 차가운 클린룸 아이스 톤과 코발트 블루 포인트로 기술 신뢰감을 극대화했습니다."},{"id":"02","file":"design-02.html","name":"Plasma Ion Violet","titleKo":"플라즈마 이온 바이올렛","desc":"실제 플라즈마 챔버의 보라빛 이온 방전광에서 영감을 얻은 시안. 하얀 배경 위 정밀한 일렉트릭 바이올렛과 시안 포인트로 차세대 표면처리 기술력을 강조합니다."},{"id":"03","file":"design-03.html","name":"Wafer Fab Cyan & Titanium","titleKo":"웨이퍼 팹 시안","desc":"반도체 웨이퍼 팹과 계측 장비의 정교한 이미지를 담은 시안. SUIT의 간결한 본문과 Space Grotesk 대형 수치, 시안(Cyan) 포인트로 맑고 첨단적인 인상을 줍니다."},{"id":"04","file":"design-04.html","name":"Levi Brand Dual (Cobalt & Emerald)","titleKo":"리바이 시그니처 듀얼","desc":"리바이시스템 공식 로고(Levi system)의 코발트 블루와 에메랄드 그린을 순백 배경에 통합한 브랜드 시안. 블루는 정밀 설계, 그린은 처리 완료(After)·친환경 공정을 상징합니다."},{"id":"05","file":"design-05.html","name":"Swiss Precision Grid","titleKo":"스위스 인더스트리얼 그리드","desc":"불필요한 그림자를 덜어내고 1px 정밀 라인과 6px 각진 모서리로 기계·계측 장비 특유의 정확도를 표현한 스위스 그리드 스타일. IBM Plex 서체 조합으로 엔지니어링 감성을 살렸습니다."},{"id":"06","file":"design-06.html","name":"Anodized Steel & Electric Indigo","titleKo":"아노다이징 스틸 & 인디고","desc":"정밀 가공된 아노다이징 알루미늄 장비의 단단함과 일렉트릭 인디고 컬러를 결합한 시안. Paperlogy 제목 서체로 대기업 납품사다운 무게감과 세련미를 동시에 전달합니다."},{"id":"07","file":"design-07.html","name":"Clean-Tech Teal & Graphite","titleKo":"클린테크 틸 · 반도체·바이오","desc":"반도체·디스플레이뿐만 아니라 바이오·Lab on a Chip 설비까지 아우르는 리바이시스템의 융합 역량을 깨끗한 딥 틸(Teal)과 순백 배경으로 정갈하게 담아낸 시안입니다."},{"id":"08","file":"design-08.html","name":"Monochrome & Laser Amber","titleKo":"모노크롬 & 레이저 앰버","desc":"글로벌 FA·로보틱스 기업처럼 강인한 모노크롬 대비 위에 시그널 레이저 오렌지 포인트를 정밀하게 배치한 시안. Freesentation 제목 서체로 속도감과 기술 패기를 드러냅니다."},{"id":"09","file":"design-09.html","name":"Enterprise Sapphire & Ice Silver","titleKo":"엔터프라이즈 사파이어","desc":"대기업 양산 라인 파트너로서의 신뢰감을 극대화한 시안. 순백 섹션과 아이스 실버 톤, 선명한 사파이어 블루 버튼, 묵직한 미드나잇 네이비 CTA 배너가 인상적입니다."},{"id":"10","file":"design-10.html","name":"Neo-Editorial Deep-Tech","titleKo":"네오 에디토리얼 딥테크","desc":"전체적으로 가장 가볍고 순백(99% White) 여백을 극대화한 2026년형 네오 에디토리얼 시안. 미세한 플라즈마 블루-바이올렛 그라데이션 포인트가 첨단 연구·장비 브랜드의 감도를 높여줍니다."}];
+    const buttons = document.querySelectorAll(".item");
+    const frame = document.getElementById("previewFrame");
+    const activeTitle = document.getElementById("activeTitle");
+    const activeDesc = document.getElementById("activeDesc");
+    const openDirect = document.getElementById("openDirect");
+    const frameWrap = document.getElementById("frameWrap");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.index);
+        const p = PROPOSALS[idx];
+        buttons.forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        frame.src = p.file;
+        openDirect.href = p.file;
+        activeTitle.textContent = "OPTION " + p.id + " · " + p.titleKo + " (" + p.name + ")";
+        activeDesc.textContent = p.desc;
+      });
+    });
+
+    document.querySelectorAll(".vp-btn").forEach((vp) => {
+      vp.addEventListener("click", () => {
+        document.querySelectorAll(".vp-btn").forEach((v) => v.classList.remove("is-on"));
+        vp.classList.add("is-on");
+        frameWrap.className = "frame-wrap " + (vp.dataset.vp === "desktop" ? "" : vp.dataset.vp);
+      });
+    });
+  </script>
+</body>
+</html>
