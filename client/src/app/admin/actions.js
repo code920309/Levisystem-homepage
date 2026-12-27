@@ -15,7 +15,22 @@ import { resources, STATUS_LABELS } from "./_lib/resources";
 
 const NO_PERMISSION = "이 작업을 할 권한이 없습니다.";
 
-const FIELDS = ["title", "slug", "category", "status", "date", "thumbnail", "summary", "lead", "body"];
+const FIELDS = [
+  "title",
+  "slug",
+  "category",
+  "status",
+  "date",
+  "thumbnail",
+  "summary",
+  "lead",
+  "body",
+  "badge",
+  "sortOrder",
+  "isFeatured",
+  "readTime",
+  "facetsJson",
+];
 
 /** changes = 바뀐 칸만(새 글이면 전부). 반환: { error } 또는 {} */
 export async function saveContent(resourceSlug, id, changes) {
@@ -28,6 +43,19 @@ export async function saveContent(resourceSlug, id, changes) {
   const values = {};
   for (const field of FIELDS) {
     if (changes[field] === undefined) continue;
+    if (field === "isFeatured") {
+      if (typeof changes[field] !== "boolean") return { error: "잘못된 요청입니다." };
+      values[field] = changes[field];
+      continue;
+    }
+    if (field === "sortOrder") {
+      const parsed = Number(changes[field]);
+      if (changes[field] === "" || !Number.isInteger(parsed) || parsed < 0) {
+        return { error: "노출 순서는 0 이상의 정수로 입력해 주세요." };
+      }
+      values[field] = parsed;
+      continue;
+    }
     if (typeof changes[field] !== "string") return { error: "잘못된 요청입니다." };
     values[field] = field === "body" ? changes[field] : changes[field].trim();
   }
@@ -40,6 +68,16 @@ export async function saveContent(resourceSlug, id, changes) {
   if (values.date && !/^\d{4}\.\d{2}\.\d{2}$/.test(values.date)) {
     return { error: "날짜는 YYYY.MM.DD 형식으로 입력해 주세요." };
   }
+  if (values.facetsJson && resource.hasFacets) {
+    try {
+      const parsed = JSON.parse(values.facetsJson);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return { error: "필터 값(JSON)은 객체 형식이어야 합니다." };
+      }
+    } catch {
+      return { error: "필터 값(JSON) 형식을 확인해 주세요." };
+    }
+  }
 
   const body = {};
   if (values.title !== undefined) body.title = values.title;
@@ -49,6 +87,11 @@ export async function saveContent(resourceSlug, id, changes) {
   if (values.lead !== undefined) body.lead = values.lead || null;
   if (values.thumbnail !== undefined) body.thumbnailUrl = values.thumbnail || null;
   if (values.body !== undefined) body.body = values.body;
+  if (values.badge !== undefined && resource.hasBadge) body.badge = values.badge || null;
+  if (values.sortOrder !== undefined && resource.hasSortOrder) body.sortOrder = values.sortOrder;
+  if (values.isFeatured !== undefined && resource.hasFeatured) body.isFeatured = values.isFeatured;
+  if (values.readTime !== undefined && resource.hasReadTime) body.readTime = values.readTime || null;
+  if (values.facetsJson !== undefined && resource.hasFacets) body.facetsJson = values.facetsJson || null;
   if (values.date !== undefined && resource.hasDate) {
     body.publishedAt = values.date ? values.date.replaceAll(".", "-") : null;
   }
@@ -101,7 +144,7 @@ export async function saveImage(form) {
   const file = form instanceof FormData ? form.get("file") : null;
   if (!(file instanceof File)) return { error: "이미지 파일을 선택해 주세요." };
   // Spring 의 POST /admin/uploads 와 같은 규칙: 콘텐츠 메뉴 하나라도 등록 또는 수정 권한이 있으면 됩니다.
-  const auth = await authorize(WORKSPACES.CMS, [...Object.keys(resources), "media"], ["create", "edit"]);
+  const auth = await authorize(WORKSPACES.CMS, Object.keys(resources), ["create", "edit"]);
   if (auth.error) return { error: auth.error };
   const body = new FormData();
   body.append("file", file);

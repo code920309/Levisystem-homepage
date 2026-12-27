@@ -1,5 +1,5 @@
 /* CRM + ERP 통합 관리 워크스페이스 설정
-   설계 기준 문서: doc/crm-erp-architecture.md
+   설계 기준 문서: docs/crm-erp-architecture.md
    홈페이지 CMS(/admin)와 분리된 프로젝트(ETO/MTO) 중심 통합 업무 구조입니다. */
 
 export const CRM_ERP_ROLES = [

@@ -104,6 +104,19 @@ public class ERPController {
         return views.getProjectHub(id);
     }
 
+    /** 담당자 선택 드롭다운용 최소 사용자 목록 (CMS 권한 없이 CRM/ERP 권한만으로 조회). */
+    @GetMapping("/users")
+    @RequirePermission(
+            workspace = Workspace.CRM_ERP,
+            menu = { "dashboard", "customers", "inquiries", "contracts", "projects", "bom", "purchases",
+                    "production-qc", "as-tickets", "settlements", "documents", "system" },
+            action = { Action.VIEW, Action.CREATE, Action.EDIT })
+    public TablePage users(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "200") int size) {
+        return views.getUsers(page, size);
+    }
+
     @GetMapping("/{resource}")
     @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.VIEW)
     public TablePage list(@PathVariable String resource, @RequestParam Map<String, String> query) {

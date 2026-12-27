@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getTechArticles, getTechArticle, getTechCategories } from "@/data/tech";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getTechArticles();
@@ -17,10 +18,13 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const article = await getTechArticle(id);
   if (!article) return { title: "페이지를 찾을 수 없습니다" };
-  return {
+  return createPageMetadata({
     title: `${article.title} - ${sections.technology.title}`,
     description: article.lead || article.sum || article.result || sections.technology.desc,
-  };
+    path: `/technology/${encodeURIComponent(id)}`,
+    image: article.thumb,
+    type: "article",
+  });
 }
 
 export default async function TechArticlePage({ params }) {

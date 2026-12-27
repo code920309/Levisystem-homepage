@@ -23,10 +23,22 @@ const securityHeaders = [
 /* 관리자 화면: 검색 엔진에 나오지 않게 합니다(페이지 메타데이터의 robots 와 같은 뜻을 응답 헤더로도 보냄). */
 const adminHeaders = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "");
+const supabaseBucket = process.env.NEXT_PUBLIC_SUPABASE_BUCKET;
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: {
     root: projectRoot,
+  },
+  async redirects() {
+    if (!supabaseUrl || !supabaseBucket) return [];
+    const bucket = encodeURIComponent(supabaseBucket);
+    return [{
+      source: "/images/:path*",
+      destination: `${supabaseUrl}/storage/v1/object/public/${bucket}/site/images/:path*`,
+      permanent: false,
+    }];
   },
   async headers() {
     return [

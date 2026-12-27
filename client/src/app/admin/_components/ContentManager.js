@@ -12,6 +12,11 @@ const statuses = ["전체 상태", "공개", "임시저장", "보관"];
 
 const confirmDelete = title => window.confirm(`“${title}” 게시물을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.`);
 
+function createSlug(title) {
+  const base = title.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
+  return `${base || "content"}-${window.crypto.randomUUID()}`;
+}
+
 export function ContentManager({ resource, categories, items }) {
   const [category, setCategory] = useState("전체");
   const [status, setStatus] = useState("전체 상태");
@@ -141,7 +146,7 @@ export function ContentManager({ resource, categories, items }) {
   );
 }
 
-export function ContentEditor({ resource, categories, item }) {
+export function ContentEditor({ resource, categories, item, today }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [pending, startAction] = useTransition();
@@ -152,13 +157,23 @@ export function ContentEditor({ resource, categories, item }) {
     slug: item?.slug ?? "",
     category: item?.category ?? "",
     status: item?.status ?? "임시저장",
-    date: item?.date ?? "",
+    date: item ? (item.date ?? "") : today,
     thumbnail: item?.thumbnail ?? "",
     summary: item?.summary ?? "",
     lead: item?.lead ?? "",
     body: item?.body ?? "",
+    badge: item?.badge ?? "",
+    sortOrder: item?.sortOrder ?? 0,
+    isFeatured: Boolean(item?.isFeatured),
+    readTime: item?.readTime ?? "",
+    facetsJson: item?.facetsJson ?? "",
   }));
   const [values, setValues] = useState(initial);
+  const badgeOptions = resource.badgeOptions ?? [];
+  const [badgeMode, setBadgeMode] = useState(() => {
+    if (badgeOptions.length === 0 || !item?.badge) return "";
+    return badgeOptions.includes(item.badge) ? item.badge : "__custom__";
+  });
   const categoryOptions = categories.filter(option => option !== "전체");
   // 분류 칩에 없는 분류(예: 전체 비교)를 쓰는 글도 그대로 저장할 수 있게 합니다.
   if (item && !categoryOptions.includes(item.category)) categoryOptions.push(item.category);
@@ -171,7 +186,8 @@ export function ContentEditor({ resource, categories, item }) {
     event.preventDefault();
     const changes = item
       ? Object.fromEntries(Object.entries(values).filter(([name, value]) => value !== initial[name]))
-      : values;
+      : { ...values, slug: values.slug || createSlug(values.title) };
+    if (!item && !values.slug) updateField("slug", changes.slug);
     if (Object.keys(changes).length === 0) {
       setMessage("바뀐 내용이 없습니다.");
       return;
@@ -242,19 +258,6 @@ export function ContentEditor({ resource, categories, item }) {
             </select>
           </label>
           <label className="field">
-            <span>주소 <b aria-hidden="true">*</b></span>
-            <input
-              name="slug"
-              value={values.slug}
-              onChange={event => updateField("slug", event.target.value)}
-              placeholder="영문 소문자·숫자·하이픈"
-              pattern="[a-z0-9\-]+"
-              title="영문 소문자·숫자·하이픈"
-              readOnly={Boolean(item)}
-              required
-            />
-          </label>
-          <label className="field">
             <span>상태</span>
             <select name="status" value={values.status} onChange={event => updateField("status", event.target.value)}>
               {statuses.slice(1).map(option => <option key={option}>{option}</option>)}
@@ -264,6 +267,57 @@ export function ContentEditor({ resource, categories, item }) {
             <label className="field">
               <span>날짜</span>
               <input name="date" value={values.date} onChange={event => updateField("date", event.target.value)} placeholder="YYYY.MM.DD" />
+            </label>
+          )}
+          {resource.hasBadge && (
+            badgeOptions.length > 0 ? (
+              <>
+                <label className="field">
+                  <span>배지</span>
+                  <select
+                    name="badgeOption"
+                    value={badgeMode}
+                    onChange={event => {
+                      const selected = event.target.value;
+                      setBadgeMode(selected);
+                      if (selected !== "__custom__") updateField("badge", selected);
+                    }}
+                  >
+                    <option value="">선택 안 함</option>
+                    {badgeOptions.map(option => <option key={option}>{option}</option>)}
+                    <option value="__custom__">직접 입력</option>
+                  </select>
+                </label>
+                {badgeMode === "__custom__" && (
+                  <label className="field">
+                    <span>배지 직접 입력</span>
+                    <input
+                      name="badge"
+                      value={values.badge}
+                      onChange={event => updateField("badge", event.target.value)}
+                      placeholder="예: 새 제품 방식"
+                      maxLength={50}
+                    />
+                  </label>
+                )}
+              </>
+            ) : (
+              <label className="field">
+                <span>배지</span>
+                <input name="badge" value={values.badge} onChange={event => updateField("badge", event.target.value)} placeholder="예: Ar 대기압" maxLength={50} />
+              </label>
+            )
+          )}
+          {resource.hasReadTime && (
+            <label className="field">
+              <span>읽는 시간</span>
+              <input name="readTime" value={values.readTime} onChange={event => updateField("readTime", event.target.value)} placeholder="예: 3분" maxLength={20} />
+            </label>
+          )}
+          {resource.hasFeatured && (
+            <label className="field checkbox-field">
+              <input name="isFeatured" type="checkbox" checked={values.isFeatured} onChange={event => updateField("isFeatured", event.target.checked)} />
+              <span>대표 사례로 표시</span>
             </label>
           )}
           <div className="field full">
@@ -292,6 +346,7 @@ export function ContentEditor({ resource, categories, item }) {
           <label className="field full">
             <span>{resource.summaryLabel}</span>
             <textarea name="summary" rows={3} value={values.summary} onChange={event => updateField("summary", event.target.value)} />
+            <small className="admin-data-note">공개 화면의 목록에서 요약 또는 핵심 정보로 표시됩니다. 상세 본문은 아래 편집기에 입력하세요.</small>
           </label>
           <label className="field full">
             <span>본문 첫 문단</span>

@@ -7691,6 +7691,35 @@ html[lang="en"] .lv-site .lv-btn {
   letter-spacing: -.02em
 }
 
+.lv-success-receipt {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 20px 22px;
+  border: 1px solid #c9dcf3;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #edf5ff, #f8fbff)
+}
+
+.lv-success-receipt .lv-cap {
+  color: #536b86;
+  font-size: 12px
+}
+
+.lv-success-receipt strong {
+  color: #0b203c;
+  font-size: clamp(20px, 3vw, 25px);
+  line-height: 1.35;
+  letter-spacing: .06em;
+  overflow-wrap: anywhere
+}
+
+.lv-success-receipt p {
+  color: #536b86;
+  font-size: 13px;
+  line-height: 1.6
+}
+
 /* ---------- Footer ---------- */
 .lv-footer {
   background: #0F172A;

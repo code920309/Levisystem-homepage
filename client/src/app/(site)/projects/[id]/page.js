@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getCases, getCase, getCaseCategories } from "@/data/cases";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getCases();
@@ -17,10 +18,13 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const caseItem = await getCase(id);
   if (!caseItem) return { title: "페이지를 찾을 수 없습니다" };
-  return {
+  return createPageMetadata({
     title: `${caseItem.title} - ${sections.projects.title}`,
     description: caseItem.lead || caseItem.sum || caseItem.result || sections.projects.desc,
-  };
+    path: `/projects/${encodeURIComponent(id)}`,
+    image: caseItem.thumb,
+    type: "article",
+  });
 }
 
 export default async function CasePage({ params }) {

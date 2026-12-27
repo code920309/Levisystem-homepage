@@ -1,133 +1,368 @@
 "use client";
-/* 본문 편집기: HTML 코드 대신 사용자 페이지에 보이는 모양 그대로 글자를 고치고 이미지를 넣습니다.
-   저장 값은 HTML 이고, 위험한 태그는 서버가 저장할 때 지웁니다. */
-import { useRef, useState } from "react";
+/* 본문 편집기: Tiptap 기반 블로그형 편집기 + HTML 원문 편집 모드.
+   - 새 글 및 일반 블로그 글은 시각적 편집기 모드로 열립니다.
+   - 기존 seed_content.sql 의 복합 레이아웃(lv-auto, lv-pane, svg 등)을 포함한 글은
+     서식 손실을 막기 위해 HTML 원문 모드로 자동 시작합니다.
+   - 저장 값은 HTML 이며, 서버(HtmlSanitizer)가 저장 시 위험 태그를 제거합니다. */
+import { useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import Link from "@tiptap/extension-link";
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { Upload } from "@/components/icons";
 import { IMAGE_TYPES, uploadImage } from "../_lib/uploadImage";
 
-/** onChange(html): 고칠 때마다 부릅니다. 내용이 없으면 "". uploading 은 폼과 함께 씁니다(올리는 중에는 저장 막기) */
-export default function BodyEditor({ initialHtml, onChange, onError, uploading, setUploading }) {
-  const editorRef = useRef(null);
+const LEGACY_LAYOUT_RE = /lv-(auto|pane|psr|sum|steps|flow|video-list|stat-box)|<svg\b/i;
+
+function isEmptyHtml(html) {
+  if (!html) return true;
+  const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+  return !text && !/<(img|svg|table|hr)\b/i.test(html);
+}
+
+/** onChange(html): 고칠 때마다 부릅니다. 내용이 없으면 "". uploading 은 폼과 함께 씁니다. */
+export default function BodyEditor({ initialHtml = "", onChange, onError, uploading, setUploading }) {
+  const hasLegacyMarkup = LEGACY_LAYOUT_RE.test(initialHtml);
+  const [mode, setMode] = useState(hasLegacyMarkup ? "html" : "visual");
+  const [rawHtml, setRawHtml] = useState(initialHtml);
   const fileRef = useRef(null);
-  const caretRef = useRef(null); // 파일 창을 열기 전 커서가 있던 최상위 블록
-  // 편집 중에는 브라우저가 내용을 바꾸므로 처음 값을 고정해 React 가 다시 그리지 않게 합니다.
-  const [initial] = useState(() => ({ __html: initialHtml || "<p><br></p>" }));
+  const onChangeRef = useRef(onChange);
+  const onErrorRef = useRef(onError);
+  const uploadingRef = useRef(uploading);
+  const setUploadingRef = useRef(setUploading);
 
-  function emitChange() {
-    const editor = editorRef.current;
-    const empty = !editor.textContent.trim() && !editor.querySelector("img, svg, table, hr");
-    // 이어 쓰려고 둔 맨 끝의 빈 줄은 저장하지 않습니다.
-    onChange(empty ? "" : editor.innerHTML.replace(/(?:<p><br><\/p>)+$/, ""));
-  }
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    onErrorRef.current = onError;
+    uploadingRef.current = uploading;
+    setUploadingRef.current = setUploading;
+  }, [onChange, onError, uploading, setUploading]);
 
-  function rememberCaret() {
-    const editor = editorRef.current;
-    let node = window.getSelection()?.anchorNode ?? null;
-    if (!node || node === editor || !editor.contains(node)) return;
-    while (node.parentNode !== editor) node = node.parentNode;
-    caretRef.current = node;
-  }
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({
+        link: false,
+        heading: { levels: [2, 3] },
+      }),
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        HTMLAttributes: { rel: "noopener noreferrer" },
+      }),
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+        HTMLAttributes: { loading: "lazy" },
+      }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
+    ],
+    content: hasLegacyMarkup ? "" : (initialHtml || ""),
+    editorProps: {
+      attributes: {
+        class: "tiptap-editor lv-art",
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-labelledby": "body-label",
+      },
+      handlePaste(_view, event) {
+        const files = [...(event.clipboardData?.files ?? [])].filter(f => IMAGE_TYPES.includes(f.type));
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void insertImages(files);
+        return true;
+      },
+      handleDrop(_view, event) {
+        const files = [...(event.dataTransfer?.files ?? [])].filter(f => IMAGE_TYPES.includes(f.type));
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void insertImages(files);
+        return true;
+      },
+    },
+    onUpdate({ editor: current }) {
+      const html = current.getHTML();
+      const normalized = isEmptyHtml(html) ? "" : html;
+      setRawHtml(normalized);
+      onChangeRef.current(normalized);
+    },
+  });
 
   async function insertImages(files) {
-    if (files.length === 0 || uploading) return;
-    setUploading(true);
-    onError("");
+    if (!files || files.length === 0 || uploadingRef.current) return;
+    setUploadingRef.current(true);
+    onErrorRef.current("");
     try {
       for (const file of files) {
         const url = await uploadImage(file);
-        const editor = editorRef.current;
-        if (!editor) return; // 올리는 동안 화면을 떠남
-        const figure = document.createElement("figure");
-        figure.className = "lv-fig";
-        const image = document.createElement("img");
-        image.src = url;
-        image.alt = "";
-        image.loading = "lazy";
-        figure.append(image);
-
-        const block = caretRef.current?.parentNode === editor ? caretRef.current : null;
-        if (block) block.after(figure);
-        else editor.append(figure);
-        // 빈 줄에 넣었으면 그 줄은 지웁니다.
-        const target = block ?? figure.previousSibling;
-        if (target?.nodeName === "P" && !target.textContent.trim() && !target.querySelector("img")) target.remove();
-        if (!figure.nextSibling) {
-          const paragraph = document.createElement("p");
-          paragraph.append(document.createElement("br"));
-          figure.after(paragraph); // 이미지 아래에 이어서 쓸 자리
+        if (mode === "html" || !editor) {
+          const snippet = `<figure class="lv-fig"><img src="${url}" alt="" loading="lazy" /></figure>\n`;
+          setRawHtml(prev => {
+            const next = prev ? `${prev}\n${snippet}` : snippet;
+            onChangeRef.current(next);
+            return next;
+          });
+        } else {
+          editor.chain().focus().setImage({ src: url, alt: "" }).run();
         }
-        caretRef.current = figure;
-        emitChange();
       }
     } catch (error) {
-      onError(error.message);
+      onErrorRef.current(error.message);
     } finally {
-      setUploading(false);
+      setUploadingRef.current(false);
     }
   }
 
-  /* 붙여넣기는 서식 없이 글자만 받습니다. 이미지 파일이면 올려서 넣습니다. */
-  function insertTransfer(event, data) {
-    event.preventDefault();
-    const files = [...data.files].filter(file => IMAGE_TYPES.includes(file.type));
-    if (files.length > 0) insertImages(files);
-    else document.execCommand("insertText", false, data.getData("text/plain"));
+  function switchMode(nextMode) {
+    if (nextMode === mode) return;
+    if (nextMode === "visual") {
+      if (hasLegacyMarkup || LEGACY_LAYOUT_RE.test(rawHtml)) {
+        const ok = window.confirm(
+          "기존 복합 레이아웃(lv-* / SVG)이 포함된 글입니다.\n블로그 편집기로 전환하면 일부 레이아웃 태그가 단순화될 수 있습니다. 전환할까요?"
+        );
+        if (!ok) return;
+      }
+      if (editor) {
+        editor.commands.setContent(rawHtml || "", { emitUpdate: false });
+      }
+    } else if (editor) {
+      const html = editor.getHTML();
+      setRawHtml(isEmptyHtml(html) ? "" : html);
+    }
+    setMode(nextMode);
   }
 
-  /* 이미지를 누르면 통째로 선택해 Delete 키로 지울 수 있게 합니다. */
-  function selectImage(event) {
-    if (event.target.nodeName !== "IMG") return;
-    const range = document.createRange();
-    range.selectNode(event.target.closest("figure") ?? event.target);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
+  function handleLink() {
+    if (!editor) return;
+    const prev = editor.getAttributes("link").href ?? "";
+    const url = window.prompt("연결할 주소를 입력하세요 (비우면 링크 해제)", prev);
+    if (url === null) return;
+    const trimmed = url.trim();
+    if (!trimmed) {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+    if (!/^(https?:\/\/|\/|mailto:|tel:)/i.test(trimmed)) {
+      onError("링크 주소는 https://, http://, /, mailto:, tel: 로 시작해야 합니다.");
+      return;
+    }
+    onError("");
+    editor.chain().focus().extendMarkRange("link").setLink({ href: trimmed }).run();
   }
+
+  function handleRawChange(event) {
+    const next = event.target.value;
+    setRawHtml(next);
+    onChange(next);
+  }
+
+  const inTable = Boolean(editor?.isActive("table"));
 
   return (
     <div className="field full">
       <div className="body-editor-head">
         <span id="body-label">본문</span>
-        <button
-          type="button"
-          className="btn outline"
-          disabled={uploading}
-          onClick={() => fileRef.current.click()}
-        >
-          <Upload size={14} /> {uploading ? "올리는 중…" : "이미지 삽입"}
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept={IMAGE_TYPES.join(",")}
-          multiple
-          hidden
-          onChange={event => {
-            const files = [...event.target.files];
-            event.target.value = ""; // 같은 파일을 다시 골라도 동작하게
-            insertImages(files);
-          }}
-        />
+        <div className="body-editor-actions">
+          <div className="mode-switch" role="group" aria-label="편집 모드">
+            <button
+              type="button"
+              className={`mode-btn ${mode === "visual" ? "active" : ""}`}
+              onClick={() => switchMode("visual")}
+            >
+              블로그 편집기
+            </button>
+            <button
+              type="button"
+              className={`mode-btn ${mode === "html" ? "active" : ""}`}
+              onClick={() => switchMode("html")}
+            >
+              HTML 원문
+            </button>
+          </div>
+          <button
+            type="button"
+            className="btn outline"
+            disabled={uploading}
+            onClick={() => fileRef.current?.click()}
+          >
+            <Upload size={14} /> {uploading ? "올리는 중…" : "이미지 삽입"}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={IMAGE_TYPES.join(",")}
+            multiple
+            hidden
+            onChange={event => {
+              const files = [...(event.target.files ?? [])];
+              event.target.value = "";
+              void insertImages(files);
+            }}
+          />
+        </div>
       </div>
-      <div
-        ref={editorRef}
-        className="body-editor lv-art"
-        contentEditable
-        role="textbox"
-        aria-multiline="true"
-        aria-labelledby="body-label"
-        aria-describedby="body-help"
-        onFocus={() => document.execCommand("defaultParagraphSeparator", false, "p")}
-        onInput={emitChange}
-        onSelect={rememberCaret}
-        onBlur={rememberCaret}
-        onClick={selectImage}
-        onPaste={event => insertTransfer(event, event.clipboardData)}
-        onDrop={event => insertTransfer(event, event.dataTransfer)}
-        dangerouslySetInnerHTML={initial}
-      />
+
+      {hasLegacyMarkup && mode === "html" && (
+        <p className="editor-info-banner">
+          기존 레이아웃 HTML(lv-* / SVG)이 포함되어 있어 서식 보호를 위해 HTML 원문 모드로 열었습니다.
+        </p>
+      )}
+
+      {mode === "visual" ? (
+        <div className="tiptap-wrap">
+          <div className="tiptap-toolbar" role="toolbar" aria-label="본문 서식 도구">
+            <button
+              type="button"
+              className={editor?.isActive("paragraph") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().setParagraph().run()}
+              disabled={!editor}
+            >
+              본문
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("heading", { level: 2 }) ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+              disabled={!editor}
+            >
+              H2
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("heading", { level: 3 }) ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+              disabled={!editor}
+            >
+              H3
+            </button>
+            <span className="toolbar-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className={editor?.isActive("bold") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleBold().run()}
+              disabled={!editor}
+            >
+              <b>B</b>
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("italic") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleItalic().run()}
+              disabled={!editor}
+            >
+              <i>I</i>
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("strike") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleStrike().run()}
+              disabled={!editor}
+            >
+              <s>S</s>
+            </button>
+            <span className="toolbar-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className={editor?.isActive("bulletList") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleBulletList().run()}
+              disabled={!editor}
+            >
+              목록
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("orderedList") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+              disabled={!editor}
+            >
+              번호
+            </button>
+            <button
+              type="button"
+              className={editor?.isActive("blockquote") ? "is-active" : ""}
+              onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+              disabled={!editor}
+            >
+              인용
+            </button>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+              disabled={!editor}
+            >
+              구분선
+            </button>
+            <span className="toolbar-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className={editor?.isActive("link") ? "is-active" : ""}
+              onClick={handleLink}
+              disabled={!editor}
+            >
+              링크
+            </button>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+              disabled={!editor}
+            >
+              표
+            </button>
+            {inTable && (
+              <>
+                <button type="button" onClick={() => editor?.chain().focus().addRowAfter().run()}>
+                  행+
+                </button>
+                <button type="button" onClick={() => editor?.chain().focus().addColumnAfter().run()}>
+                  열+
+                </button>
+                <button type="button" onClick={() => editor?.chain().focus().deleteRow().run()}>
+                  행-
+                </button>
+                <button type="button" onClick={() => editor?.chain().focus().deleteColumn().run()}>
+                  열-
+                </button>
+                <button type="button" onClick={() => editor?.chain().focus().deleteTable().run()}>
+                  표삭제
+                </button>
+              </>
+            )}
+            <span className="toolbar-sep" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().undo().run()}
+              disabled={!editor?.can().undo()}
+            >
+              되돌리기
+            </button>
+            <button
+              type="button"
+              onClick={() => editor?.chain().focus().redo().run()}
+              disabled={!editor?.can().redo()}
+            >
+              다시실행
+            </button>
+          </div>
+          <EditorContent editor={editor} />
+        </div>
+      ) : (
+        <textarea
+          className="html-source-editor"
+          rows={18}
+          value={rawHtml}
+          onChange={handleRawChange}
+          aria-labelledby="body-label"
+          spellCheck={false}
+          placeholder="<p>HTML 본문을 입력하세요.</p>"
+        />
+      )}
+
       <small id="body-help" className="admin-data-note">
-        글자를 그대로 입력하면 됩니다. 이미지는 커서가 있는 문단 아래에 들어가고, 이미지를 누른 뒤 Delete 키로 지울 수 있습니다.
+        블로그 편집기에서 제목·목록·인용·링크·표·이미지를 바로 편집할 수 있습니다. 이미지는 붙여넣기나 끌어다 놓기로도 추가됩니다.
       </small>
     </div>
   );

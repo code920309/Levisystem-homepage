@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getProducts, getProduct, getProductCategories,  } from "@/data/products";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getProducts();
@@ -17,10 +18,13 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) return { title: "페이지를 찾을 수 없습니다" };
-  return {
+  return createPageMetadata({
     title: `${product.title} - ${sections.products.title}`,
     description: product.lead || product.sum || product.result || sections.products.desc,
-  };
+    path: `/products/${encodeURIComponent(id)}`,
+    image: product.thumb,
+    type: "article",
+  });
 }
 
 export default async function ProductPage({ params }) {

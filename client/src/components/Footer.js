@@ -4,8 +4,8 @@ import Localized from "@/components/Localized";
 import Link from "next/link";
 import { getCompany } from "@/data/company";
 
-export default async function Footer() {
-  const c = await getCompany();
+export default async function Footer({ company }) {
+  const c = company ?? await getCompany();
   return (
     <Localized>
       <footer className="lv-footer">

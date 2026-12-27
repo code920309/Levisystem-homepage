@@ -7,12 +7,14 @@ import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { readSearchParams } from "@/lib/filters";
 import { getTechArticles, getTechCategories } from "@/data/tech";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "최신기술",
   description:
     "플라즈마 표면처리 원리, CCP·DBD 방식 비교, RF 13.56MHz 전원, 파티클·열 관리 같은 신뢰성 데이터를 그림과 함께 설명하고 기술 자료를 제공합니다.",
-};
+  path: "/technology",
+});
 
 export default async function TechnologyPage({ searchParams }) {
   await connection();

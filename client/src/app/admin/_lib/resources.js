@@ -5,7 +5,7 @@ import { getTechCategories } from "@/data/tech";
 import { getPostTags } from "@/data/posts";
 import { ApiError, apiRequest } from "@/lib/api";
 
-/* categoryField·summaryField = 테이블마다 다른 API 필드 이름, hasDate = 게시일 칸이 있는지 */
+/* categoryField·summaryField = 테이블마다 다른 API 필드 이름, has* = 테이블별 추가 입력 칸 */
 export const resources = {
   products: {
     slug: "products",
@@ -16,6 +16,19 @@ export const resources = {
     summaryField: "summary",
     summaryLabel: "요약",
     hasDate: true,
+    hasBadge: true,
+    badgeOptions: [
+      "Ar 대기압",
+      "Ar 대기압 · 패키징",
+      "Ar 대기압 · SMT",
+      "N₂ DBD 대기압",
+      "대기압 Jet",
+      "진공",
+      "바이오 자동화",
+      "맞춤 제작",
+    ],
+    hasSortOrder: true,
+    hasFacets: true,
   },
   projects: {
     slug: "projects",
@@ -26,6 +39,9 @@ export const resources = {
     summaryField: "result",
     summaryLabel: "적용 결과",
     hasDate: false,
+    hasBadge: true,
+    hasSortOrder: true,
+    hasFeatured: true,
   },
   technology: {
     slug: "technology",
@@ -36,6 +52,7 @@ export const resources = {
     summaryField: "summary",
     summaryLabel: "요약",
     hasDate: true,
+    hasReadTime: true,
   },
   news: {
     slug: "news",
@@ -46,6 +63,7 @@ export const resources = {
     summaryField: "summary",
     summaryLabel: "요약",
     hasDate: true,
+    hasReadTime: true,
   },
 };
 
@@ -69,11 +87,27 @@ function toItem(resource, row) {
     thumbnail: row.thumbnailUrl ?? "",
     summary: row[resource.summaryField] ?? "",
     lead: row.lead ?? "",
+    badge: row.badge ?? "",
+    sortOrder: row.sortOrder ?? 0,
+    isFeatured: Boolean(row.isFeatured),
+    readTime: row.readTime ?? "",
+    facetsJson: row.facetsJson ?? "",
   };
 }
 
 export async function getResourceCategories(slug) {
   return categorySources[slug]();
+}
+
+export function getTodayDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}.${values.month}.${values.day}`;
 }
 
 export async function getResourceData(slug) {

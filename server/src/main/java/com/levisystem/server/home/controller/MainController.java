@@ -1,5 +1,6 @@
 package com.levisystem.server.home.controller;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 
@@ -35,9 +36,17 @@ public class MainController {
 
     /** 관리자가 올린 이미지. 파일 이름이 겹치지 않고 내용이 바뀌지 않아 오래 캐시합니다. */
     @GetMapping("/uploads/{name}")
-    public ResponseEntity<Resource> upload(@PathVariable String name) {
-        Resource image = images.find(name)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "이미지를 찾을 수 없습니다."));
+    public ResponseEntity<?> upload(@PathVariable String name) {
+        Resource image = images.find(name).orElse(null);
+        if (image == null) {
+            URI publicUrl = URI.create(images.publicUrl(name)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "이미지를 찾을 수 없습니다.")));
+            return ResponseEntity.status(HttpStatus.TEMPORARY_REDIRECT)
+                    .location(publicUrl)
+                    .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())
+                    .header("X-Content-Type-Options", "nosniff")
+                    .build();
+        }
         return ResponseEntity.ok()
                 .contentType(MediaTypeFactory.getMediaType(name).orElse(MediaType.APPLICATION_OCTET_STREAM))
                 .cacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable())

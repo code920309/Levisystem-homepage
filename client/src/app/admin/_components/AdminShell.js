@@ -15,6 +15,8 @@ import {
   Menu,
   Package,
   PanelTop,
+  Shield,
+  Users,
 } from "@/components/icons";
 import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
 import { logout } from "@/app/admin-login/actions";
@@ -26,6 +28,8 @@ const navigation = [
   { label: "적용사례", href: "/admin/projects", Icon: FileText, menu: "projects" },
   { label: "최신기술", href: "/admin/technology", Icon: PanelTop, menu: "technology" },
   { label: "뉴스·자료", href: "/admin/news", Icon: FileText, menu: "news" },
+  { label: "관리자 계정", href: "/admin/users", Icon: Users, menu: "users" },
+  { label: "역할·권한", href: "/admin/roles", Icon: Shield, menu: "roles" },
   { label: "활동 기록", href: "/admin/activity", Icon: Activity, menu: "activity-logs" },
 ];
 
@@ -163,16 +167,74 @@ export default function AdminShell({ children, userName, roleNames, allowedMenus
           background: #f4f6f6; object-fit: contain;
         }
         #admin-root .thumbnail-empty { display: grid; place-items: center; color: #7a898d; font-weight: 400; }
-        #admin-root .body-editor-head { display: flex; align-items: center; justify-content: space-between; color: #34484d; }
-        #admin-root .body-editor {
-          min-height: 260px; max-height: 70vh; margin: 0; padding: 20px; overflow: auto;
-          border: 1px solid #cbd5d6; border-radius: 3px; background: #fff;
-          font-size: 15px; font-weight: 400; cursor: text;
+        #admin-root .body-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: #34484d; }
+        #admin-root .body-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        #admin-root .mode-switch { display: inline-flex; border: 1px solid #cbd5d6; border-radius: 3px; overflow: hidden; }
+        #admin-root .mode-btn {
+          border: 0; background: #f4f6f6; color: #52646a; font-size: 11px; padding: 6px 10px; cursor: pointer;
         }
-        #admin-root .body-editor:focus { outline: 0; border-color: #1f5e99; }
-        #admin-root .body-editor p { margin: 0; }
-        #admin-root .body-editor b { color: inherit; }
-        #admin-root .body-editor .lv-fig img { max-width: 480px; cursor: pointer; }
+        #admin-root .mode-btn.active { background: #1f5e99; color: #fff; font-weight: 600; }
+        #admin-root .editor-info-banner {
+          margin: 6px 0 0; padding: 8px 12px; border: 1px solid #c9dce9; border-radius: 3px;
+          background: #f2f7fb; color: #2b5070; font-size: 11px;
+        }
+        #admin-root .tiptap-wrap {
+          border: 1px solid #cbd5d6; border-radius: 3px; background: #fff; overflow: hidden;
+        }
+        #admin-root .tiptap-toolbar {
+          display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px;
+          border-bottom: 1px solid #dce3e5; background: #f7f9fa;
+        }
+        #admin-root .tiptap-toolbar button {
+          min-height: 28px; padding: 0 8px; border: 1px solid #d5dde0; border-radius: 3px;
+          background: #fff; color: #34484d; font-size: 11px; cursor: pointer;
+        }
+        #admin-root .tiptap-toolbar button:hover:not(:disabled) { border-color: #1f5e99; color: #1f5e99; }
+        #admin-root .tiptap-toolbar button.is-active { background: #1f5e99; border-color: #1f5e99; color: #fff; }
+        #admin-root .tiptap-toolbar button:disabled { opacity: 0.45; cursor: default; }
+        #admin-root .tiptap-toolbar .toolbar-sep { width: 1px; height: 18px; background: #d5dde0; margin: 0 2px; }
+        #admin-root .tiptap-editor {
+          min-height: 300px; max-height: 70vh; padding: 20px; overflow: auto;
+          font-size: 15px; font-weight: 400; line-height: 1.7; cursor: text;
+        }
+        #admin-root .tiptap-editor:focus { outline: 0; }
+        #admin-root .tiptap-editor p { margin: 0 0 12px; }
+        #admin-root .tiptap-editor h2 { font-size: 22px; margin: 22px 0 10px; }
+        #admin-root .tiptap-editor h3 { font-size: 18px; margin: 18px 0 8px; }
+        #admin-root .tiptap-editor ul,
+        #admin-root .tiptap-editor ol { margin: 0 0 12px; padding-left: 22px; }
+        #admin-root .tiptap-editor blockquote {
+          margin: 12px 0; padding: 8px 14px; border-left: 3px solid #1f5e99; background: #f7f9fa; color: #465a60;
+        }
+        #admin-root .tiptap-editor img { max-width: 100%; height: auto; border-radius: 4px; margin: 8px 0; }
+        #admin-root .tiptap-editor table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        #admin-root .tiptap-editor th,
+        #admin-root .tiptap-editor td { border: 1px solid #cbd5d6; padding: 8px 10px; font-size: 13px; text-align: left; }
+        #admin-root .tiptap-editor th { background: #f4f6f6; font-weight: 600; }
+        #admin-root .html-source-editor {
+          width: 100%; padding: 14px; border: 1px solid #cbd5d6; border-radius: 3px;
+          background: #fafbfc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 12px; line-height: 1.6;
+        }
+        #admin-root .checkbox-field {
+          flex-direction: row; align-items: center; gap: 8px; align-self: end; min-height: 38px;
+        }
+        #admin-root .checkbox-field input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
+        #admin-root .admin-inline-form {
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;
+          margin-top: 14px; padding: 14px; border: 1px solid #e1e6e8; border-radius: 4px; background: #f9fbfb;
+        }
+        #admin-root .admin-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+        #admin-root .admin-pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        #admin-root .admin-pill {
+          display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+          border: 1px solid #d5dde0; border-radius: 999px; background: #f4f6f6; font-size: 11px;
+        }
+        #admin-root .perm-table th,
+        #admin-root .perm-table td { text-align: center; padding: 8px; }
+        #admin-root .perm-table th:first-child,
+        #admin-root .perm-table td:first-child { text-align: left; }
+        #admin-root .admin-ok { color: #1f6b4b; font-size: 11px; margin: 8px 0 0; }
         #admin-root .sr-only {
           position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
           overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;

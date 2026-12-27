@@ -47,7 +47,7 @@ public class AdminController {
 
     /** 글에 넣을 이미지 올리기. 돌려준 url 을 thumbnailUrl 이나 본문의 img 에 씁니다. */
     @PostMapping("/uploads")
-    @RequirePermission(workspace = Workspace.CMS, menu = { "products", "projects", "technology", "news", "media" }, action = { Action.CREATE, Action.EDIT })
+    @RequirePermission(workspace = Workspace.CMS, menu = { "products", "projects", "technology", "news" }, action = { Action.CREATE, Action.EDIT })
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, String> upload(@RequestParam MultipartFile file) throws IOException {
         String name = images.save(file.getBytes())

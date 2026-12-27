@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.levisystem.server.common.table.TablePage;
 import com.levisystem.server.common.table.TableService;
 
 import lombok.RequiredArgsConstructor;
@@ -240,6 +241,25 @@ public class CrmErpViewService {
                  where e.project_id = :projectId order by t.received_at desc, t.ticket_id desc
                 """, projectId));
         return hub;
+    }
+
+    /** CRM/ERP 담당자 선택 목록용 최소 정보(id, displayName) 조회. */
+    public TablePage getUsers(int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 200);
+        long total = jdbc.sql("select count(*) from admin_user where status = 'ACTIVE'")
+                .query(Long.class).single();
+        List<Map<String, Object>> items = jdbc.sql("""
+                select user_id as "id", display_name as "displayName"
+                  from admin_user
+                 where status = 'ACTIVE'
+                 order by display_name, user_id
+                 limit :limit offset :offset
+                """)
+                .param("limit", safeSize)
+                .param("offset", safePage * safeSize)
+                .query().listOfRows().stream().map(TableService::toJson).toList();
+        return new TablePage(items, safePage, safeSize, total);
     }
 
     private List<Map<String, Object>> rows(String sql, long projectId) {

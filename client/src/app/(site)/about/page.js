@@ -3,12 +3,14 @@
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getAboutSections } from "@/data/company";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "회사소개",
   description:
     "2012년 설립된 플라즈마 표면처리·자동화 설비 전문 기업 리바이시스템의 비전, 연혁, 사업 역량, 고객사, 인증·특허, 오시는 길을 소개합니다.",
-};
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const posts = await getAboutSections();

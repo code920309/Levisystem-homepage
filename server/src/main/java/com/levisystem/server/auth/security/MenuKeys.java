@@ -8,7 +8,7 @@ import java.util.Set;
  *
  * <p>메뉴 키는 화면의 메뉴 이름과 같습니다.
  * <ul>
- * <li>CMS: products, projects, technology, news, settings, media, users, roles, activity-logs</li>
+ * <li>CMS: products, projects, technology, news, users, roles, activity-logs</li>
  * <li>CRM/ERP: dashboard 와 client/src/config/crmErp.js 의 메뉴 id
  * (customers, inquiries, contracts, projects, bom, purchases, production-qc, as-tickets, settlements, documents, system)</li>
  * </ul>
@@ -23,7 +23,7 @@ public final class MenuKeys {
 
     /** CMS 자원 이름은 메뉴 키와 같습니다. */
     private static final Set<String> CMS = Set.of(
-            "products", "projects", "technology", "news", "settings", "media", "users", "roles", "activity-logs");
+            "products", "projects", "technology", "news", "users", "roles", "activity-logs");
 
     /** CRM/ERP 화면 메뉴(/crm-erp/modules/{메뉴}) */
     private static final Set<String> CRM_ERP_MODULES = Set.of(

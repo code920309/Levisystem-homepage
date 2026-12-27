@@ -10,13 +10,15 @@ import Link from "next/link";
 import { getCases } from "@/data/cases";
 import { getCompany, getCustomers } from "@/data/company";
 import { getPosts } from "@/data/posts";
+import { createPageMetadata } from "@/lib/seo";
+
+const homeTitle = "리바이시스템 | 플라즈마 표면처리·자동화 설비";
+const homeDescription =
+  "리바이시스템은 대기압·진공 플라즈마 표면처리 설비와 바이오·생산자동화 설비를 설계·제작합니다. 반도체 패키징, 디스플레이, PCB·FPCB 공정 맞춤 장비.";
 
 export const metadata = {
-  title: {
-    absolute: "리바이시스템 | 플라즈마 표면처리·자동화 설비",
-  },
-  description:
-    "리바이시스템은 대기압·진공 플라즈마 표면처리 설비와 바이오·생산자동화 설비를 설계·제작합니다. 반도체 패키징, 디스플레이, PCB·FPCB 공정 맞춤 장비.",
+  ...createPageMetadata({ title: homeTitle, description: homeDescription, path: "/" }),
+  title: { absolute: homeTitle },
 };
 
 /* 홈에 보이는 개수: 뉴스 카드, 고객사 이름 (나머지는 "외 N곳 전체 보기") */

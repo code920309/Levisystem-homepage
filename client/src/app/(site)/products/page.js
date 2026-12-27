@@ -7,12 +7,14 @@ import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { readSearchParams } from "@/lib/filters";
 import { getProducts, getProductCategories,  } from "@/data/products";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "주요제품",
   description:
     "대기압 Ar·N₂ 플라즈마, 플라즈마 제트, 진공 플라즈마부터 바이오·생산자동화 설비까지 처리 방식, 처리 폭, 가스, 전원 사양을 비교하고 공정에 맞는 장비를 고르세요.",
-};
+  path: "/products",
+});
 
 export default async function ProductsPage({ searchParams }) {
   await connection();

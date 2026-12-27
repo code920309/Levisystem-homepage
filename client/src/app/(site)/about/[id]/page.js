@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getAboutSections, getAboutSection } from "@/data/company";
+import { createPageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getAboutSections();
@@ -17,11 +18,14 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const aboutSection = await getAboutSection(id);
   if (!aboutSection) return { title: "페이지를 찾을 수 없습니다" };
-  return {
+  return createPageMetadata({
     title: `${aboutSection.title} - ${sections.about.title}`,
     description:
       aboutSection.lead || aboutSection.sum || aboutSection.result || sections.about.desc,
-  };
+    path: `/about/${encodeURIComponent(id)}`,
+    image: aboutSection.thumb,
+    type: "article",
+  });
 }
 
 export default async function AboutSectionPage({ params }) {

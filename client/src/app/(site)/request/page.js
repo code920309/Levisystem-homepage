@@ -5,12 +5,14 @@
 import Link from "next/link";
 import RequestForm from "@/components/RequestForm";
 import { getCompany } from "@/data/company";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "견적·상담 신청",
   description:
     "사업 분야와 소재·처리 폭·라인 속도 같은 공정 조건을 남겨 주시면 담당 엔지니어가 검토한 뒤 연락드립니다. 샘플 테스트도 신청할 수 있습니다.",
-};
+  path: "/request",
+});
 
 export default async function RequestPage() {
   const company = await getCompany();
@@ -115,10 +117,6 @@ export default async function RequestPage() {
       <p className="lv-p">
         {`담당 엔지니어가 내용을 확인한 뒤 연락드리겠습니다. 급한 문의는 ${company.tel}로 전화 주세요.`}
       </p>
-      <div className="lv-pane" style={{ flexDirection: "row", gap: "16px" }}>
-        <span className="lv-cap">접수 번호</span>
-        <span className="lv-mono">[서버 연결 후 자동 발급]</span>
-      </div>
       <Link href="/" className="lv-btn lv-btn--dark ">
         홈으로 돌아가기
         <svg

@@ -49,3 +49,12 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+tasks.register('migrateSiteAssets', JavaExec) {
+	group = 'application'
+	description = 'Uploads existing site images to Supabase Storage and updates their database URLs.'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.levisystem.server.ServerApplication'
+	workingDir = projectDir
+	args '--spring.main.web-application-type=none', '--app.site-assets.migrate=true'
+}

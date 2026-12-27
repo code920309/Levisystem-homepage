@@ -6,12 +6,14 @@ import { connection } from "next/server";
 import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { getPosts, getPost, getPostTags } from "@/data/posts";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "뉴스·자료",
   description:
     "리바이시스템의 회사 소식과 언론보도, 샘플 테스트 안내 같은 기술 블로그, 대기압·진공 플라즈마 장비 영상을 한곳에 모았습니다.",
-};
+  path: "/news",
+});
 
 export default async function NewsPage() {
   await connection();

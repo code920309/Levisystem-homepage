@@ -43,7 +43,7 @@ function errorMessage(error, fallback) {
 }
 
 async function listResource(resource, page = 0) {
-  const path = resource === "admin/users" ? "/admin/users" : `/crm-erp/${resource}`;
+  const path = resource === "admin/users" ? "/crm-erp/users" : `/crm-erp/${resource}`;
   return apiRequest(`${path}?page=${page}&size=200`);
 }
 

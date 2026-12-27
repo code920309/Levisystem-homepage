@@ -1,7 +1,7 @@
 "use client";
 
 /* CRM + ERP 통합 워크스페이스 셸
-   설계 기준: doc/crm-erp-architecture.md
+   설계 기준: docs/crm-erp-architecture.md
    홈페이지 관리 CMS(/admin)와 분리된 사내 CRM + ERP 통합 화면입니다. */
 import { useState } from "react";
 import Link from "next/link";

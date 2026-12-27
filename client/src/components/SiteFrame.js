@@ -5,15 +5,24 @@ import { DocumentLanguage } from "./Localized";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getNavigation } from "@/data/navigation";
+import { getCompany } from "@/data/company";
+import { createOrganizationStructuredData } from "@/lib/seo";
 
 export default async function SiteFrame({ children }) {
-  const nav = await getNavigation();
+  const [nav, company] = await Promise.all([getNavigation(), getCompany()]);
+  const organization = createOrganizationStructuredData(company);
   return (
-    <div className="lv-site">
-      <DocumentLanguage />
-      <Header nav={nav} />
-      <main>{children}</main>
-      <Footer />
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }}
+      />
+      <div className="lv-site">
+        <DocumentLanguage />
+        <Header nav={nav} />
+        <main>{children}</main>
+        <Footer company={company} />
+      </div>
+    </>
   );
 }

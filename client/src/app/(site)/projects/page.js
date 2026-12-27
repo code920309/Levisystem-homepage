@@ -7,12 +7,14 @@ import BlogLayout from "@/components/BlogLayout";
 import sections from "@/config/sections";
 import { readSearchParams } from "@/lib/filters";
 import { getCases, getCaseCategories } from "@/data/cases";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = createPageMetadata({
   title: "적용사례",
   description:
     "반도체 패키징, 디스플레이, PCB·FPCB, 전자부품 공정에 납품한 플라즈마 표면처리 설비 사례를 문제·해결 방법·결과 수치 순서로 정리했습니다.",
-};
+  path: "/projects",
+});
 
 export default async function ProjectsPage({ searchParams }) {
   await connection();

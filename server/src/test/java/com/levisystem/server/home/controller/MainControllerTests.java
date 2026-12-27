@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.levisystem.server.common.ImageStorage;
+import com.levisystem.server.common.assets.SupabaseStorageClient;
 import com.levisystem.server.common.entity.ContentStatus;
 import com.levisystem.server.common.entity.Product;
 import com.levisystem.server.common.entity.ProjectCase;
@@ -49,6 +51,8 @@ class MainControllerTests {
     NewsPostRepository news;
     @MockitoBean
     SiteSettingRepository settings;
+    @MockitoBean
+    SupabaseStorageClient storage;
 
     private Product product(String facets) {
         Product product = mock(Product.class);
@@ -110,6 +114,19 @@ class MainControllerTests {
         mvc.perform(get("/home/news/none"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("글을 찾을 수 없습니다."));
+    }
+
+    @Test
+    void Supabase에_있는_관리자_이미지는_공개_URL로_리다이렉트한다() throws Exception {
+        String name = UUID.randomUUID() + ".png";
+        given(storage.publicUrl("site/uploads/" + name))
+                .willReturn("https://project.supabase.co/storage/v1/object/public/bucket/site/uploads/" + name);
+
+        mvc.perform(get("/home/uploads/" + name))
+                .andExpect(status().isTemporaryRedirect())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Location",
+                                "https://project.supabase.co/storage/v1/object/public/bucket/site/uploads/" + name));
     }
 
     @Test

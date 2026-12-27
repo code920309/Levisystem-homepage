@@ -7,13 +7,14 @@
    - 문의 유형이 "샘플 테스트" 이면 샘플 발송 주소 안내가 보입니다.
    - 보내기: 필수 칸이 비었으면 그 칸 아래에 안내 문구를 보이고 보내지 않습니다(첫 빈 칸으로 이동).
      한 번 보내기를 누른 뒤에는 입력할 때마다 안내가 바로 갱신됩니다.
-   - 서버로 보내지 않습니다(원본과 같음). 통과하면 접수 완료 화면만 보여 줍니다.
+   - 통과하면 Spring 서버로 접수하고 서버가 발급한 접수번호를 완료 화면에 표시합니다.
 
    왼쪽 안내(side)와 완료 화면(done)은 서버 컴포넌트가 그려서 넘깁니다. */
 import Localized from "@/components/Localized";
-import { useState } from "react";
+import { cloneElement, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Upload } from "@/components/icons";
+import { submitInquiry } from "@/app/(site)/request/actions";
 
 const AREAS = [
   { name: "플라즈마 시스템", desc: "대기압·진공 플라즈마 표면처리" },
@@ -115,6 +116,9 @@ export default function RequestForm({ side, done, sampleNote }) {
   });
   const [extra, setExtra] = useState({}); // { "플라즈마 시스템/처리 폭": "300mm", … }
   const [tried, setTried] = useState(false); // 보내기를 한 번이라도 눌렀는지
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [inquiryNo, setInquiryNo] = useState("");
   const [sent, setSent] = useState(false);
 
   const errors = tried ? validate(values) : {};
@@ -126,24 +130,70 @@ export default function RequestForm({ side, done, sampleNote }) {
   const invalid = key =>
     errors[key] ? { "aria-invalid": true, "aria-describedby": `err-${key}` } : {};
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
+    if (submitting) return;
     setTried(true);
+    setSubmitError("");
     const err = validate(values);
     const first = Object.keys(err)[0];
     if (first) {
       e.currentTarget.elements.namedItem(first)?.focus(); // 첫 빈 칸으로 이동
       return;
     }
-    setSent(true);
-    window.scrollTo(0, 0);
+
+    const extras = EXTRA_FIELDS[area]
+      .map(([name]) => ({
+        itemName: name,
+        itemValue: (extra[`${area}/${name}`] ?? "").trim(),
+      }))
+      .filter(item => item.itemValue !== "");
+
+    setSubmitting(true);
+    try {
+      const result = await submitInquiry({
+        businessArea: area,
+        inquiryKind: values.kind,
+        companyName: values.company.trim(),
+        contactName: values.person.trim(),
+        email: values.email.trim(),
+        phone: values.tel.trim(),
+        message: values.message.trim(),
+        privacyConsent: values.consent,
+        extras,
+      });
+      if (result.error) {
+        setSubmitError(result.error);
+        return;
+      }
+      setInquiryNo(result.inquiryNo || "");
+      setSent(true);
+      window.scrollTo(0, 0);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (sent) {
+    const successContent = cloneElement(
+      done,
+      {},
+      <>
+        {done.props.children}
+        {inquiryNo && (
+          <section className="lv-success-receipt" aria-label="접수 번호">
+            <span className="lv-cap">접수 번호</span>
+            <strong className="lv-mono">{inquiryNo}</strong>
+            <p>접수 내역 확인을 위해 번호를 보관해 주세요.</p>
+          </section>
+        )}
+      </>,
+    );
+
     return (
       <Localized>
         <div className="lv-container" id="lv-success">
-          {done}
+          {successContent}
         </div>
       </Localized>
     );
@@ -252,13 +302,13 @@ export default function RequestForm({ side, done, sampleNote }) {
             </label>
             <label className="lv-field is-full">
               <span>
-                첨부파일 <small>선택 · 도면, 공정 사진, 사양서</small>
+                첨부파일 <small>선택 · 현재 파일 업로드는 준비 중입니다</small>
               </span>
-              <div className="lv-upload">
+              <div className="lv-upload" aria-disabled="true" style={{ opacity: 0.65 }}>
                 <Upload size={20} hidden />
-                <span>파일을 선택하거나 여기에 끌어다 놓으세요</span>
-                <small>PDF, DWG, DOCX, XLSX, JPG</small>
-                <input type="file" multiple aria-label="첨부파일 선택" />
+                <span>도면·사진 파일 첨부는 추후 지원 예정입니다</span>
+                <small>파일이 필요하면 이메일로 전달해 주세요</small>
+                <input type="file" multiple disabled aria-label="첨부파일 선택 (준비 중)" />
               </div>
             </label>
           </div>
@@ -296,12 +346,17 @@ export default function RequestForm({ side, done, sampleNote }) {
             </label>
             <FieldError id="err-consent" msg={errors.consent} />
           </div>
+          {submitError && (
+            <p className="lv-err" role="alert" style={{ marginBottom: 12 }}>
+              {submitError}
+            </p>
+          )}
           <div className="lv-form-actions">
             <Link className="lv-btn lv-btn--line " href="/">
               취소
             </Link>
-            <button className="lv-btn lv-btn--dark" type="submit">
-              상담 신청 보내기
+            <button className="lv-btn lv-btn--dark" type="submit" disabled={submitting}>
+              {submitting ? "접수 중…" : "상담 신청 보내기"}
               <ArrowRight size={16} />
             </button>
           </div>

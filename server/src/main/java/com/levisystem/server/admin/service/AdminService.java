@@ -3,23 +3,24 @@ package com.levisystem.server.admin.service;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.levisystem.server.common.ImageStorage;
 import com.levisystem.server.common.table.TablePage;
 import com.levisystem.server.common.table.TableResource;
 import com.levisystem.server.common.table.TableService;
-import com.levisystem.server.home.dto.CompanyResponse;
 
 import lombok.RequiredArgsConstructor;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 
 /** 홈페이지 CMS 와 관리자 계정·권한. 단순 CRUD 는 TableService 에 맡기고 저장 전 처리만 여기서 합니다. */
 @Service
@@ -33,8 +34,6 @@ public class AdminService {
             "projects", TableResource.of("project_case", "case_id"),
             "technology", TableResource.of("technology_post", "tech_id"),
             "news", TableResource.of("news_post", "post_id"),
-            "settings", TableResource.of("site_setting", "setting_id"),
-            "media", TableResource.of("media_asset", "asset_id"),
             "users", new TableResource("admin_user", "user_id", Set.of("password_hash"), false),
             "roles", TableResource.of("admin_role", "role_id"));
 
@@ -42,10 +41,19 @@ public class AdminService {
     /** 비밀번호 저장에만 씁니다. 다른 곳에서는 password_hash 가 보이지 않습니다. */
     private static final TableResource USERS_WITH_PASSWORD = new TableResource("admin_user", "user_id", Set.of(), false);
     private static final Set<String> CONTENTS = Set.of("products", "projects", "technology", "news");
+    private static final Map<String, ContentImageOwner> CONTENT_IMAGE_OWNERS = Map.of(
+            "products", new ContentImageOwner("product", "product_id", "PRODUCT"),
+            "projects", new ContentImageOwner("project_case", "case_id", "PROJECT"),
+            "technology", new ContentImageOwner("technology_post", "tech_id", "TECH"),
+            "news", new ContentImageOwner("news_post", "post_id", "NEWS"));
+    private static final Pattern UPLOAD_IMAGE = Pattern.compile("/uploads/([0-9a-f-]{36}\\.(?:jpg|png|gif|webp))");
+    private static final String UPLOAD_IMAGE_PATTERN = "%/uploads/";
+    private static final List<String> CONTENT_TABLES = List.of(
+            "product", "project_case", "technology_post", "news_post");
 
     private final TableService tables;
     private final JdbcClient jdbc;
-    private final ObjectMapper objectMapper;
+    private final ImageStorage images;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public TablePage list(String name, Map<String, String> query) {
@@ -62,9 +70,6 @@ public class AdminService {
         if (name.equals("users")) {
             return createUser(body);
         }
-        if (name.equals("settings")) {
-            checkCompany(body.get("settingKey"), body.get("settingValue"));
-        }
         return tables.create(resource, prepare(name, body));
     }
 
@@ -74,17 +79,22 @@ public class AdminService {
         if (name.equals("users") && body.containsKey("password")) {
             return updateUserWithPassword(id, body);
         }
-        if (name.equals("settings")) {
-            Map<String, Object> merged = new LinkedHashMap<>(tables.get(resource, id));
-            merged.putAll(body);
-            checkCompany(merged.get("settingKey"), merged.get("settingValue"));
+        Map<String, Object> previous = CONTENTS.contains(name) ? tables.get(resource, id) : null;
+        Map<String, Object> updated = tables.update(resource, id, prepare(name, body));
+        if (previous != null) {
+            cleanupRemovedImages(name, id, previous, false);
         }
-        return tables.update(resource, id, prepare(name, body));
+        return updated;
     }
 
     @Transactional
     public void delete(String name, String id) {
-        tables.delete(resource(name), id);
+        TableResource resource = resource(name);
+        Map<String, Object> previous = CONTENTS.contains(name) ? tables.get(resource, id) : null;
+        tables.delete(resource, id);
+        if (previous != null) {
+            cleanupRemovedImages(name, id, previous, true);
+        }
     }
 
     public TablePage activityLogs(Map<String, String> query) {
@@ -195,19 +205,113 @@ public class AdminService {
         return values;
     }
 
-    /** company 설정은 공개 사이트(/home/company)가 읽으므로, 형식이 틀리면 저장하지 않습니다. */
-    private void checkCompany(Object key, Object value) {
-        if (!"company".equals(key) || value == null) {
+    private void cleanupRemovedImages(String name, String id, Map<String, Object> previous, boolean deleted) {
+        ContentImageOwner owner = CONTENT_IMAGE_OWNERS.get(name);
+        Set<String> candidates = uploadImageNames(previous.get("thumbnailUrl"), previous.get("body"));
+        if (candidates.isEmpty()) {
+            if (deleted) {
+                deleteOwnerMediaAssets(owner, id);
+            }
             return;
         }
-        try {
-            if (objectMapper.readValue(value.toString(), CompanyResponse.class) != null) {
-                return;
-            }
-        } catch (JacksonException e) {
-            // 아래에서 같은 오류로 응답합니다.
+
+        Set<String> imagesToDelete = new LinkedHashSet<>();
+        if (deleted) {
+            deleteOwnerMediaAssets(owner, id);
         }
-        throw TableService.badRequest("company 설정은 회사 정보 JSON 이어야 합니다.");
+        for (String imageName : candidates) {
+            String imagePattern = UPLOAD_IMAGE_PATTERN + imageName + "%";
+            if (!deleted && !isReferencedByOwner(owner, id, imagePattern)) {
+                deleteOwnerMediaAssets(owner, id, imagePattern);
+            }
+            if (!isReferencedAnywhere(imagePattern)) {
+                deleteSiteAssetCatalogEntry(imageName);
+                imagesToDelete.add(imageName);
+            }
+        }
+        if (!imagesToDelete.isEmpty()) {
+            images.deleteUploadedImages(imagesToDelete);
+        }
+    }
+
+    private boolean isReferencedByOwner(ContentImageOwner owner, String id, String imagePattern) {
+        return jdbc.sql("""
+                select exists (
+                    select 1 from %s
+                     where %s = cast(:ownerId as int8)
+                       and (thumbnail_url like :imagePattern or body like :imagePattern)
+                )
+                """.formatted(owner.table(), owner.idColumn()))
+                .param("ownerId", id)
+                .param("imagePattern", imagePattern)
+                .query(Boolean.class)
+                .single();
+    }
+
+    private boolean isReferencedAnywhere(String imagePattern) {
+        for (String table : CONTENT_TABLES) {
+            boolean referenced = jdbc.sql("""
+                    select exists (
+                        select 1 from %s
+                         where thumbnail_url like :imagePattern or body like :imagePattern
+                    )
+                    """.formatted(table))
+                    .param("imagePattern", imagePattern)
+                    .query(Boolean.class)
+                    .single();
+            if (referenced) {
+                return true;
+            }
+        }
+        return jdbc.sql("select exists (select 1 from media_asset where file_url like :imagePattern)")
+                .param("imagePattern", imagePattern)
+                .query(Boolean.class)
+                .single();
+    }
+
+    private void deleteOwnerMediaAssets(ContentImageOwner owner, String id) {
+        jdbc.sql("delete from media_asset where owner_type = :ownerType and owner_id = cast(:ownerId as int8)")
+                .param("ownerType", owner.ownerType())
+                .param("ownerId", id)
+                .update();
+    }
+
+    private void deleteOwnerMediaAssets(ContentImageOwner owner, String id, String imagePattern) {
+        jdbc.sql("""
+                delete from media_asset
+                 where owner_type = :ownerType and owner_id = cast(:ownerId as int8)
+                   and file_url like :imagePattern
+                """)
+                .param("ownerType", owner.ownerType())
+                .param("ownerId", id)
+                .param("imagePattern", imagePattern)
+                .update();
+    }
+
+    private void deleteSiteAssetCatalogEntry(String imageName) {
+        jdbc.sql("""
+                delete from site_asset
+                 where source_path = :sourcePath and storage_path = :storagePath
+                """)
+                .param("sourcePath", "/uploads/" + imageName)
+                .param("storagePath", "site/uploads/" + imageName)
+                .update();
+    }
+
+    private static Set<String> uploadImageNames(Object... values) {
+        Set<String> names = new LinkedHashSet<>();
+        for (Object value : values) {
+            if (value instanceof String text) {
+                Matcher matcher = UPLOAD_IMAGE.matcher(text);
+                while (matcher.find()) {
+                    names.add(matcher.group(1));
+                }
+            }
+        }
+        return names;
+    }
+
+    private record ContentImageOwner(String table, String idColumn, String ownerType) {
     }
 
     private void requireUser(long userId) {
