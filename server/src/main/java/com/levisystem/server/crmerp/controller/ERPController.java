@@ -40,6 +40,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ERPController {
 
+    private static final Set<String> CURRENCY_TABLES = Set.of(
+            "crm_quote", "crm_contract", "erp_purchase_order", "erp_project_settlement");
+
     /** 주소 이름 → 테이블 */
     static final Map<String, TableResource> RESOURCES = Map.ofEntries(
             Map.entry("customers", TableResource.of("crm_customer", "customer_id")),
@@ -117,14 +120,18 @@ public class ERPController {
     @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> create(@PathVariable String resource, @RequestBody Map<String, Object> body) {
-        return tables.create(resource(resource), body);
+        TableResource table = resource(resource);
+        validateCurrency(table, body);
+        return tables.create(table, body);
     }
 
     @PatchMapping("/{resource}/{id}")
     @RequirePermission(workspace = Workspace.CRM_ERP, menu = "{resource}", action = Action.EDIT)
     public Map<String, Object> update(@PathVariable String resource, @PathVariable String id,
             @RequestBody Map<String, Object> body) {
-        return tables.update(resource(resource), id, body);
+        TableResource table = resource(resource);
+        validateCurrency(table, body);
+        return tables.update(table, id, body);
     }
 
     @DeleteMapping("/{resource}/{id}")
@@ -140,5 +147,13 @@ public class ERPController {
             throw TableService.notFound();
         }
         return resource;
+    }
+
+    private static void validateCurrency(TableResource resource, Map<String, Object> body) {
+        if (CURRENCY_TABLES.contains(resource.table())
+                && body.containsKey("currencyCode")
+                && !"KRW".equals(body.get("currencyCode"))) {
+            throw TableService.badRequest("통화는 KRW만 지원합니다.");
+        }
     }
 }

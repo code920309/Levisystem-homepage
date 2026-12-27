@@ -253,3 +253,63 @@ INSERT INTO crm_erp_integration (integration_id, integration_key, provider_name,
 (9002, 'BANK', '(더미) 은행', '3단계', 'PLANNED', 9005),
 (9003, 'HOMETAX', '홈택스', '3단계', 'PLANNED', 9005),
 (9004, 'CTI', '(더미) 전화 연동', '3단계', 'PLANNED', 9001);
+
+-- Explicit IDs above must advance their identity sequences so subsequent API inserts do not collide.
+DO $$
+DECLARE
+  target RECORD;
+  sequence_name TEXT;
+  max_id BIGINT;
+BEGIN
+  FOR target IN
+    SELECT * FROM (VALUES
+      ('admin_user', 'user_id'),
+      ('crm_customer', 'customer_id'),
+      ('crm_contact', 'contact_id'),
+      ('inquiry', 'inquiry_id'),
+      ('inquiry_extra', 'extra_id'),
+      ('inquiry_attachment', 'attachment_id'),
+      ('inquiry_history', 'history_id'),
+      ('crm_meeting', 'meeting_id'),
+      ('crm_quote', 'quote_id'),
+      ('crm_quote_item', 'quote_item_id'),
+      ('crm_contract', 'contract_id'),
+      ('crm_contract_payment_term', 'payment_term_id'),
+      ('erp_project', 'project_id'),
+      ('erp_project_stage_history', 'stage_history_id'),
+      ('erp_inventory_item', 'item_id'),
+      ('erp_inventory_stock', 'stock_id'),
+      ('erp_project_bom', 'bom_id'),
+      ('erp_project_bom_item', 'bom_item_id'),
+      ('erp_purchase_order', 'purchase_order_id'),
+      ('erp_purchase_order_item', 'purchase_item_id'),
+      ('erp_goods_receipt', 'receipt_id'),
+      ('erp_goods_receipt_item', 'receipt_item_id'),
+      ('erp_stock_transaction', 'transaction_id'),
+      ('erp_production_record', 'production_record_id'),
+      ('erp_equipment', 'equipment_id'),
+      ('erp_delivery', 'delivery_id'),
+      ('media_asset', 'asset_id'),
+      ('crm_erp_document', 'document_id'),
+      ('erp_quality_inspection', 'inspection_id'),
+      ('erp_project_settlement', 'settlement_id'),
+      ('crm_as_ticket', 'ticket_id'),
+      ('crm_as_ticket_history', 'ticket_history_id'),
+      ('crm_erp_integration', 'integration_id')
+    ) AS identities(table_name, column_name)
+  LOOP
+    sequence_name := pg_get_serial_sequence(
+      format('%I.%I', current_schema(), target.table_name),
+      target.column_name
+    );
+    EXECUTE format(
+      'SELECT MAX(%I) FROM %I.%I',
+      target.column_name,
+      current_schema(),
+      target.table_name
+    ) INTO max_id;
+    IF sequence_name IS NOT NULL AND max_id IS NOT NULL THEN
+      PERFORM setval(sequence_name, max_id, TRUE);
+    END IF;
+  END LOOP;
+END $$;

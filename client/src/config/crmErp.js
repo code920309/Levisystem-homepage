@@ -115,7 +115,7 @@ export const CRM_ERP_GROUPS = [
         phase: "1단계",
         desc: "홈페이지(/request), 전화, 이메일 문의를 통합 관리하고 요구사항 미팅 및 장비 제작 가능 여부를 검토합니다.",
         primaryAction: "상담/사양검토 등록",
-        columns: ["접수번호", "유입경로", "고객사", "대상 공정/요구사항", "제작성 검토", "단계(01-03)"],
+        columns: ["접수번호", "유입경로", "고객사", "대상 공정/요구사항", "상태", "제작성 검토", "단계(01-03)", "희망 납기", "다음 조치", "담당자"],
         linksTo: [
           { target: "contracts", label: "견적/계약으로 전환" },
           { target: "customers", label: "고객사 정보" },
@@ -126,9 +126,9 @@ export const CRM_ERP_GROUPS = [
         label: "견적/계약 관리",
         domain: "CRM",
         phase: "1단계",
-        desc: "장비 사양 기반 견적서 버전 이력과 계약서/고객 발주서(PO), 분할 수금 조건을 관리합니다.",
+        desc: "원화 기준으로 관리하며 견적은 공급가액·세액·합계를 각각 표시하고 계약 금액과 구분합니다.",
         primaryAction: "견적/계약 등록",
-        columns: ["문서번호", "고객사", "장비명/사양", "견적/계약 금액", "수금 조건", "상태(04-05)"],
+        columns: ["문서번호", "고객사", "장비명/사양", "공급가액", "세액", "견적 합계", "계약 금액", "수금 조건", "상태(04-05)"],
         linksTo: [
           { target: "projects", label: "확정 계약 -> 프로젝트 등록" },
           { target: "settlements", label: "수금 일정 연동" },
@@ -147,7 +147,7 @@ export const CRM_ERP_GROUPS = [
         phase: "1단계",
         desc: "수주 장비 건을 프로젝트 단위로 등록하고 16단계 진행률과 사양/BOM/제작/검수/수금을 통합 관리합니다.",
         primaryAction: "신규 프로젝트 등록",
-        columns: ["프로젝트 코드", "고객사", "장비명", "생산방식(ETO/MTO)", "현재 단계(01-16)", "납기일"],
+        columns: ["프로젝트 코드", "프로젝트명", "고객사", "장비명", "생산방식(ETO/MTO)", "현재 단계(01-16)", "납기일", "상태"],
         linksTo: [
           { target: "bom", label: "BOM/재고" },
           { target: "purchases", label: "구매/외주" },
@@ -186,7 +186,7 @@ export const CRM_ERP_GROUPS = [
         phase: "1단계",
         desc: "부품 구매 발주와 외부 업체 가공 의뢰, 발주 대비 입고/부분입고/미입고 및 납기 지연을 관리합니다.",
         primaryAction: "구매/외주 발주",
-        columns: ["발주번호", "구분(구매/외주)", "공급/가공업체", "연결 프로젝트", "입고/발주 수량", "입고 상태"],
+        columns: ["발주번호", "구분(구매/외주)", "공급/가공업체", "연결 프로젝트", "입고/발주 수량", "입고 예정일", "입고 상태"],
         linksTo: [
           { target: "bom", label: "입고 수량 재고 반영" },
           { target: "settlements", label: "매입 원가 반영" },
@@ -205,7 +205,7 @@ export const CRM_ERP_GROUPS = [
         phase: "1단계",
         desc: "장비 조립 공정, 사내 성능시험/불합격 이력, 고객 검수(FAT), 현장 납품/설치 및 정상 작동 확인(SAT)을 관리합니다.",
         primaryAction: "공정/검사 기록",
-        columns: ["프로젝트 코드", "장비명", "현재 공정(11-15)", "성능/품질 결과", "고객검수/납품일", "작동 확인"],
+        columns: ["프로젝트 코드", "장비명", "현재 공정(11-15)", "성능/품질 결과", "납품 상태", "고객검수/납품일", "작동 확인"],
         linksTo: [
           { target: "settlements", label: "잔금 청구 연동" },
           { target: "as-tickets", label: "납품 후 A/S 이관" },
@@ -218,7 +218,7 @@ export const CRM_ERP_GROUPS = [
         phase: "1단계",
         desc: "납품 완료 장비 시리얼 기준의 고장 접수, 수리 조치, 소모품 교체, 무상보증 기간을 관리합니다.",
         primaryAction: "A/S 접수 등록",
-        columns: ["접수번호", "고객사", "장비 시리얼", "증상/요청", "담당 엔지니어", "처리 상태"],
+        columns: ["접수번호", "고객사", "장비 시리얼", "증상/요청", "우선순위", "담당 엔지니어", "처리 상태"],
         linksTo: [
           { target: "projects", label: "원 수주 프로젝트" },
           { target: "bom", label: "교체 부품 재고 확인" },
@@ -237,7 +237,7 @@ export const CRM_ERP_GROUPS = [
         phase: "2단계",
         desc: "계약금/중도금/잔금 분할 수금, 매입/매출 내역, 프로젝트별 예상 대비 실제 원가(부품/외주/경비) 및 손익을 관리합니다.",
         primaryAction: "수금/비용 등록",
-        columns: ["정산번호", "연결 프로젝트", "구분(수금/매입/경비)", "예정/예산액", "실제 금액", "정산 상태"],
+        columns: ["정산번호", "연결 프로젝트", "구분(수금/매입/경비)", "예정/예산액", "실제 금액", "거래일", "세금계산서 번호", "정산 상태"],
         linksTo: [
           { target: "projects", label: "프로젝트 손익 상세" },
           { target: "contracts", label: "계약 수금 조건" },
@@ -261,7 +261,7 @@ export const CRM_ERP_GROUPS = [
         domain: "INTEGRATED",
         phase: "3단계",
         desc: "사용자/부서 권한 정책, 채번 규칙 및 외부 시스템(홈페이지 /request, 홈택스, 은행, CTI) 연동 상태를 관리합니다.",
-        columns: ["연동/정책 항목", "구분", "적용 단계", "현재 상태", "비고"],
+        columns: ["연동/정책 항목", "구분", "제공자", "적용 단계", "현재 상태", "마지막 동기화", "비고"],
         linksTo: [
           { target: "inquiries", label: "홈페이지 문의 유입" },
         ],

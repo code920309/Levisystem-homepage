@@ -36,10 +36,14 @@ public class CrmErpViewService {
                      order by c.customer_id
                     """),
             Map.entry("inquiries", """
-                    select inquiry_id as "id", inquiry_no as "inquiryNo", source_channel as "sourceChannel",
-                           company_name as "companyName", coalesce(subject, message) as "subject",
-                           feasibility_status as "feasibilityStatus", stage_code as "stageCode", status as "status"
-                      from inquiry order by received_at desc, inquiry_id desc
+                    select i.inquiry_id as "id", i.inquiry_no as "inquiryNo", i.source_channel as "sourceChannel",
+                           i.company_name as "companyName", coalesce(i.subject, i.message) as "subject",
+                           i.feasibility_status as "feasibilityStatus", i.stage_code as "stageCode",
+                           i.status as "status", i.desired_due_date as "desiredDueDate",
+                           i.next_action_at as "nextActionAt",
+                           u.display_name as "assigneeName"
+                      from inquiry i left join admin_user u on u.user_id = i.assigned_user_id
+                     order by i.received_at desc, i.inquiry_id desc
                     """),
             // 계약과, 아직 계약으로 이어지지 않은 견적을 함께 보여 줍니다.
             Map.entry("contracts", """
@@ -47,7 +51,9 @@ public class CrmErpViewService {
                            c.company_name as "companyName",
                            (select string_agg(coalesce(equipment_name, project_name), ', ' order by project_id)
                               from erp_project where contract_id = k.contract_id) as "itemName",
-                           k.contract_amount as "amount", k.currency_code as "currencyCode",
+                           k.contract_amount as "contractAmount",
+                           null::numeric as "amountExcludingTax", null::numeric as "taxAmount",
+                           null::numeric as "totalAmount", k.currency_code as "currencyCode",
                            (select string_agg(milestone, ' / ' order by sequence_no)
                               from crm_contract_payment_term where contract_id = k.contract_id) as "paymentTerms",
                            k.status as "status"
@@ -56,13 +62,15 @@ public class CrmErpViewService {
                     select 'quote-' || q.quote_id, q.quote_no, 'QUOTE', c.company_name,
                            (select string_agg(item_name, ', ' order by line_no)
                               from crm_quote_item where quote_id = q.quote_id),
-                           q.amount_excluding_tax, q.currency_code, null, q.status
+                           null::numeric, q.amount_excluding_tax, q.tax_amount, q.total_amount,
+                           q.currency_code, null, q.status
                       from crm_quote q join crm_customer c on c.customer_id = q.customer_id
                      where not exists (select 1 from crm_contract where quote_id = q.quote_id)
                      order by "documentNo"
                     """),
             Map.entry("projects", """
-                    select p.project_id as "id", p.project_code as "projectCode", c.company_name as "companyName",
+                    select p.project_id as "id", p.project_code as "projectCode", p.project_name as "projectName",
+                           c.company_name as "companyName",
                            p.equipment_name as "equipmentName", p.production_method as "productionMethod",
                            p.current_stage_code as "stageCode", s.stage_name as "stageName",
                            p.due_date as "dueDate", p.status as "status"
@@ -161,7 +169,8 @@ public class CrmErpViewService {
                        c.company_name as "companyName", p.equipment_name as "equipmentName",
                        p.production_method as "productionMethod", p.current_stage_code as "stageCode",
                        p.status as "status", p.start_date as "startDate", p.due_date as "dueDate", p.notes as "notes",
-                       k.contract_no as "contractNo", k.contract_amount as "contractAmount",
+                       k.contract_id as "contractId", k.contract_no as "contractNo", k.contract_amount as "contractAmount",
+                       k.currency_code as "currencyCode",
                        k.customer_po_no as "customerPoNo", q.quote_no as "quoteNo",
                        (select string_agg(concat_ws(' ', item_name, specification), ', ' order by line_no)
                           from crm_quote_item where quote_id = q.quote_id) as "specification"
@@ -175,8 +184,10 @@ public class CrmErpViewService {
         hub.put("project", project);
         hub.put("paymentTerms", rows("""
                 select t.payment_term_id as "id", t.milestone as "milestone", t.due_date as "dueDate",
-                       t.planned_amount as "plannedAmount", t.paid_amount as "paidAmount", t.status as "status"
+                       t.planned_amount as "plannedAmount", t.paid_amount as "paidAmount", t.status as "status",
+                       k.currency_code as "currencyCode"
                   from crm_contract_payment_term t join erp_project p on p.contract_id = t.contract_id
+                  join crm_contract k on k.contract_id = t.contract_id
                  where p.project_id = :projectId order by t.sequence_no
                 """, projectId));
         hub.put("bomItems", rows("""
@@ -204,10 +215,24 @@ public class CrmErpViewService {
                   from erp_production_record r left join admin_user u on u.user_id = r.assignee_id
                  where r.project_id = :projectId order by r.stage_code, r.production_record_id
                 """, projectId));
+        hub.put("equipments", rows("""
+                select equipment_id as "id", serial_no as "serialNo", equipment_name as "equipmentName",
+                       model_name as "modelName", installed_at as "installedAt", warranty_end as "warrantyEnd",
+                       status as "status"
+                  from erp_equipment where project_id = :projectId order by equipment_id
+                """, projectId));
+        hub.put("deliveries", rows("""
+                select d.delivery_id as "id", d.equipment_id as "equipmentId", d.delivery_date as "deliveryDate",
+                       d.delivery_address as "deliveryAddress", d.confirmed_by as "confirmedBy",
+                       d.status as "status", d.note as "note"
+                  from erp_delivery d where d.project_id = :projectId
+                 order by d.delivery_date nulls last, d.delivery_id
+                """, projectId));
         hub.put("settlements", rows(settlements("where s.project_id = :projectId"), projectId));
         hub.put("asTickets", rows("""
                 select t.ticket_id as "id", t.ticket_no as "ticketNo", e.serial_no as "serialNo",
-                       t.symptom as "symptom", u.display_name as "assigneeName", t.status as "status",
+                       t.symptom as "symptom", t.priority as "priority",
+                       u.display_name as "assigneeName", t.status as "status",
                        (select memo from crm_as_ticket_history where ticket_id = t.ticket_id
                          order by created_at desc, ticket_history_id desc limit 1) as "lastMemo"
                   from crm_as_ticket t join erp_equipment e on e.equipment_id = t.equipment_id
@@ -241,7 +266,8 @@ public class CrmErpViewService {
         return """
                 select s.settlement_id as "id", p.project_code as "projectCode", s.settlement_type as "settlementType",
                        s.category as "category", s.planned_amount as "plannedAmount", s.actual_amount as "actualAmount",
-                       s.transaction_date as "transactionDate", s.invoice_no as "invoiceNo", s.status as "status"
+                       s.currency_code as "currencyCode", s.transaction_date as "transactionDate",
+                       s.invoice_no as "invoiceNo", s.status as "status"
                   from erp_project_settlement s join erp_project p on p.project_id = s.project_id
                 """ + where + " order by s.settlement_id";
     }

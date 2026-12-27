@@ -5,6 +5,7 @@
    홈페이지 관리 CMS(/admin)와 분리된 사내 CRM + ERP 통합 화면입니다. */
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CRM_ERP_ROLES,
   getCrmErpModule,
@@ -32,6 +33,8 @@ import {
 } from "@/components/icons";
 import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
 import { logout } from "@/app/admin-login/actions";
+import CrmErpCrudDialog from "@/components/crm-erp/CrmErpCrudDialog";
+import { deleteCrmErpRecord } from "@/app/crm-erp/actions";
 
 const MODULE_ICONS = {
   dashboard: LayoutDashboard,
@@ -59,9 +62,11 @@ export default function CrmErpShell({
   userName,
   roleNames,
 }) {
+  const router = useRouter();
   const [role, setRole] = useState(CRM_ERP_ROLES[0]);
   const [activeId, setActiveId] = useState("dashboard");
   const [mobile, setMobile] = useState(false);
+  const [crudDialog, setCrudDialog] = useState(null);
 
   // 시안 역할(role) 필터와 실제 권한(allowedModules) 필터를 함께 적용합니다.
   const visibleGroups = getVisibleGroupsForRole(role)
@@ -88,6 +93,31 @@ export default function CrmErpShell({
     if (!nextIds.includes(currentId)) {
       navigate("dashboard");
     }
+  }
+
+  function openCreate(actionId, defaults = {}, afterSave) {
+    setCrudDialog({ actionId, mode: "create", defaults, afterSave });
+  }
+
+  function openManage(actionId, afterSave) {
+    setCrudDialog({ actionId, mode: "manage", afterSave });
+  }
+
+  function openEdit(actionId, recordId, afterSave) {
+    setCrudDialog({ actionId, mode: "edit", recordId, afterSave });
+  }
+
+  async function removeRecord(actionId, recordId) {
+    const result = await deleteCrmErpRecord(actionId, recordId);
+    if (!result.error) router.refresh();
+    return result;
+  }
+
+  function finishCrud() {
+    const afterSave = crudDialog?.afterSave;
+    setCrudDialog(null);
+    router.refresh();
+    afterSave?.();
   }
 
   return (
@@ -199,10 +229,25 @@ export default function CrmErpShell({
               summary: initialSummary,
               records: initialRecordsByModule[currentId] || [],
               onNavigate: navigate,
+              onCreate: openCreate,
+              onManage: openManage,
+              onEdit: openEdit,
+              onDelete: removeRecord,
             })}
           </div>
         </main>
       </div>
+      {crudDialog && (
+        <CrmErpCrudDialog
+          key={`${crudDialog.actionId}:${crudDialog.mode}:${crudDialog.recordId ?? "new"}`}
+          actionId={crudDialog.actionId}
+          mode={crudDialog.mode}
+          recordId={crudDialog.recordId ?? null}
+          defaults={crudDialog.defaults || {}}
+          onClose={() => setCrudDialog(null)}
+          onSaved={finishCrud}
+        />
+      )}
     </div>
   );
 }
