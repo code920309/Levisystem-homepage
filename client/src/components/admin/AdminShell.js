@@ -93,7 +93,7 @@ export default function AdminShell() {
               <img
                 src="/images/levi-logo.png"
                 alt="Levi system"
-                width={168} height={30} priority
+                width={168} height={30}
               />
             </div>
           </div>

@@ -77,7 +77,7 @@ export default function CrmErpShell({ initialSummary, initialRecordsByModule = {
             <img
               src="/images/levi-logo.png"
               alt="Levi system"
-              width={168} height={30} priority
+              width={168} height={30}
              />
           </div>
 
