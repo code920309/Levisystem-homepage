@@ -1,7 +1,18 @@
 /* CRM + ERP 데이터 계층: 서버 API(/crm-erp)의 값을 화면 표의 열 이름(src/config/crmErp.js)에 맞춥니다.
    서버 컴포넌트와 서버 액션에서만 부릅니다. */
 import { PROJECT_STAGES } from "@/config/crmErp";
-import { apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@/lib/api";
+
+/* 메뉴 권한이 없어 거절된(403) 조회는 빈 값으로 바꿉니다. 화면은 메뉴 여러 개를 한 번에 읽는데,
+   권한 없는 메뉴 하나 때문에 화면 전체가 오류가 되지 않게 하려는 것입니다(데이터는 Spring 이 이미 막았음). */
+async function orIfForbidden(request, fallback) {
+  try {
+    return await request;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403) return fallback;
+    throw error;
+  }
+}
 
 /* DB 코드 → 화면 글자. 목록에 없는 코드는 그대로 보여 줍니다. */
 const LABELS = {
@@ -193,12 +204,12 @@ const TO_ROW = {
 
 export async function getCrmErpSummary() {
   const [counts, integrations] = await Promise.all([
-    apiRequest("/crm-erp/summary"),
-    apiRequest("/crm-erp/modules/system"),
+    orIfForbidden(apiRequest("/crm-erp/summary"), null),
+    orIfForbidden(apiRequest("/crm-erp/modules/system"), []),
   ]);
   return {
-    crm: counts,
-    erp: counts,
+    crm: counts ?? {},
+    erp: counts ?? {},
     integrations: [
       ...integrations.map(r => ({
         name: INTEGRATIONS[r.integrationKey]?.name ?? r.integrationKey,
@@ -217,7 +228,7 @@ export async function getCrmErpSummary() {
 }
 
 export async function getModuleRecords(moduleId) {
-  const rows = await apiRequest(`/crm-erp/modules/${moduleId}`);
+  const rows = await orIfForbidden(apiRequest(`/crm-erp/modules/${moduleId}`), []);
   const records = rows.map(r => ({ id: r.id, ...TO_ROW[moduleId](r) }));
   if (moduleId === "system") {
     /* 테이블이 없는 정책 항목 */

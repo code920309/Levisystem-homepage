@@ -5,14 +5,16 @@
 - 주소: `http://localhost:8080` (client 는 환경변수 `API_BASE_URL` 로 변경, `/home` 는 빼고 적음)
 - 형식: JSON
 
-| 구분 | 앞 주소 | 용도 | 운영(`prod`) |
-|---|---|---|---|
-| 공개 | `/home` | 홈페이지 조회 | 열림 |
-| 관리자 | `/admin` | 콘텐츠·계정·권한·설정 | **닫힘** |
-| CRM/ERP | `/crm-erp` | 사내 업무 데이터 | **닫힘** |
+| 구분 | 앞 주소 | 용도 | 로그인 | 운영(`prod`) |
+|---|---|---|---|---|
+| 공개 | `/home` | 홈페이지 조회 | 필요 없음 | 열림 |
+| 인증 | `/auth` | 로그인·내 정보·로그아웃 | `/me` 만 필요 | **닫힘** |
+| 관리자 | `/admin` | 콘텐츠·계정·권한·설정 | 필요 + 메뉴 권한 | **닫힘** |
+| CRM/ERP | `/crm-erp` | 사내 업무 데이터 | 필요 + 메뉴 권한 | **닫힘** |
 
-> **아직 로그인이 없습니다.** `/admin` 과 `/crm-erp` 는 주소만 알면 누구나 읽고 고칠 수 있어 `prod` 프로필에서는 등록되지 않습니다(404).
-> 개발 서버도 외부에 공개하지 마세요. 인증을 붙인 뒤 두 컨트롤러의 `@Profile("!prod")` 를 지웁니다.
+> **운영(`prod`)에서는 아직 닫혀 있습니다.** 로그인·권한은 붙었지만, 운영 환경에서 인증·권한 테스트를 마칠 때까지
+> `/auth` · `/admin` · `/crm-erp` 는 `prod` 프로필에서 등록되지 않습니다(404). 테스트를 마친 뒤 세 컨트롤러
+> (`AuthController`, `AdminController`, `ERPController`)의 `@Profile("!prod")` 를 함께 지웁니다.
 
 ## 1. 공개 API (`/home`)
 
@@ -58,7 +60,163 @@
 `setting_value` 에 JSON 으로 저장하고 같은 모양으로 응답합니다. 등록 전이면 `{}` 입니다.
 필드: `name` `nameEn` `ceo` `bizNo` `tel` `fax` `sms` `email` `address` `youtube` `blog` `founded`
 
-## 2. 공통 규칙 (`/admin`, `/crm-erp`)
+## 2. 인증 (`/auth`)
+
+### 구조
+
+```
+브라우저 ──(HttpOnly 쿠키)──▶ Next.js 서버(서버 액션·서버 컴포넌트) ──(Authorization: Bearer 토큰)──▶ Spring 서버
+```
+
+- `/auth/login` 은 **Next.js 서버가** 부릅니다. 브라우저는 Spring 서버를 직접 부르지 않습니다.
+- Next.js 는 받은 토큰을 `HttpOnly` · `SameSite=Lax` · (운영) `Secure` 쿠키에 담습니다. 쿠키 이름: 개발 `levi_admin_session`, 운영 `__Host-levi_admin_session`.
+  브라우저 스크립트는 토큰을 읽을 수 없고, `localStorage` 에는 아무것도 저장하지 않습니다.
+- Next.js 는 `/admin` · `/crm-erp` 요청마다 쿠키의 토큰을 `Authorization: Bearer {token}` 헤더로 옮겨 보냅니다.
+- DB(`admin_session.session_id`)에는 **토큰의 SHA-256 해시만** 저장합니다. 원본 토큰은 로그인 응답에서 한 번만 나옵니다.
+
+### 요청
+
+| 요청 | 설명 | 성공 |
+|---|---|---|
+| `POST /auth/login` | 로그인. 응답에 원본 토큰(`Cache-Control: no-store`) | `200` |
+| `GET /auth/me` | 지금 로그인한 관리자와 메뉴 권한. `Authorization` 필요 | `200` |
+| `POST /auth/password` | 내 비밀번호 변경. `Authorization` 필요. 다른 세션은 모두 로그아웃 | `204` |
+| `POST /auth/logout` | 로그아웃(`logged_out_at` 기록). 세션이 없거나 이미 로그아웃이어도 성공 | `204` |
+
+`POST /auth/login` 본문:
+
+```json
+{ "email": "admin@example.com", "password": "********", "workspace": "CMS", "remember": false }
+```
+
+- `email` 은 대소문자를 구분하지 않습니다. `workspace` 는 `CMS`(기본) 또는 `CRM_ERP`.
+- `remember` 가 `true` 면 세션 7일, 아니면 8시간입니다(`app.auth.remember-ttl` · `app.auth.session-ttl`). 만료 시각은 로그인할 때 정해지고 늘어나지 않습니다.
+- 성공하면 `admin_session` 행 추가, `admin_user.last_login_at` 갱신, `activity_log` 에 `LOGIN` 을 남깁니다.
+
+응답(`/auth/me` 는 `user` 부분과 같은 모양):
+
+```json
+{
+  "token": "43자 문자열", "expiresAt": "2026-12-24T00:12:11", "maxAgeSeconds": 28800,
+  "user": {
+    "id": 9101, "email": "admin@example.com", "displayName": "총괄 관리자",
+    "workspace": "CMS", "expiresAt": "2026-12-24T00:12:11",
+    "roles": [{ "id": 1, "roleName": "총괄 관리자", "roleScope": "BOTH" }],
+    "workspaces": ["CMS", "CRM_ERP"],
+    "permissions": { "CMS": { "products": { "view": true, "create": true, "edit": true, "delete": false, "export": false } } }
+  }
+}
+```
+
+로그인 실패
+
+| 상태 | 경우 | `detail` |
+|---|---|---|
+| `400` | 이메일·비밀번호 없음, 알 수 없는 `workspace` | 입력 안내 |
+| `401` | 없는 이메일 또는 틀린 비밀번호 (어느 쪽인지 알려 주지 않음) | `이메일 또는 비밀번호가 올바르지 않습니다.` |
+| `401` | 비밀번호는 맞지만 계정이 `ACTIVE` 가 아님 | `사용할 수 없는 계정입니다. …` |
+| `403` | 그 워크스페이스에 적용되는 역할이 없음 (세션을 만들지 않음) | `이 워크스페이스에 접근할 권한이 없습니다.` |
+| `429` | 시도 횟수 초과. `Retry-After`(초) 헤더 | `로그인 시도가 너무 많습니다. N분 뒤 …` |
+
+**무차별 대입 막기**: 한 이메일이 5번, 한 IP 가 20번 실패하면 마지막 실패부터 15분 동안 맞는 비밀번호로도 로그인할 수 없습니다(`429`).
+서버 메모리에 세므로 서버를 다시 켜면 초기화되고, 서버를 여러 대로 늘리면 공유 저장소(Redis 등)로 옮겨야 합니다.
+사용자 IP 는 `X-Forwarded-For` 를 쓰되, 접속 주소가 `app.auth.trusted-proxies`(기본: 같은 컴퓨터)일 때만 믿습니다.
+
+### 비밀번호 변경 (`POST /auth/password`)
+
+```json
+{ "currentPassword": "********", "newPassword": "********" }
+```
+
+- 본인 확인으로 지금 비밀번호를 다시 받습니다. 틀린 횟수는 로그인 실패와 함께 셉니다(5번이면 15분 동안 `429`).
+- 새 비밀번호 규칙: 8자 이상 72바이트 이하, 앞뒤 공백 없음, 이메일과 다름, 지금 비밀번호와 다름.
+- 성공하면 해시를 바꾸고, 같은 계정의 다른 세션을 모두 로그아웃시키며(지금 세션은 유지), `activity_log` 에 `UPDATE`(`비밀번호 변경`)를 남깁니다.
+- 화면: `/admin-password` (CMS·CRM/ERP 사이드바의 "비밀번호 변경").
+
+| 상태 | 경우 |
+|---|---|
+| `400` | 입력 없음, 규칙 위반, 지금 비밀번호 틀림(`지금 비밀번호가 올바르지 않습니다.`) |
+| `401` | 로그인 안 됨·만료 |
+| `429` | 시도 횟수 초과. `Retry-After` 헤더 |
+
+### 세션 정리
+
+`admin_session` 행은 로그아웃·만료 뒤에도 접속 기록으로 남기고, 만료·로그아웃한 지 30일(`app.auth.session-retention`)이 지나면
+매일 03:30(`app.auth.session-cleanup-cron`)에 지웁니다(`SessionCleanupJob`).
+
+### 세션 확인 (모든 `/admin` · `/crm-erp` 요청)
+
+다음이면 `401` 입니다. 메뉴 권한을 따지기 전에 확인합니다.
+
+- `Authorization` 헤더가 없거나 토큰 형식이 틀림, 없는 세션, 로그아웃한 세션 → `로그인이 필요합니다.`
+- 만료된 세션 → `로그인 시간이 만료되었습니다. 다시 로그인해 주세요.`
+- 계정이 `ACTIVE` 가 아님 (관리자가 계정을 막으면 이미 로그인한 세션도 바로 막힘)
+
+역할·권한은 요청마다 DB 에서 다시 읽으므로, 역할을 바꾸면 다음 요청부터 반영됩니다. `last_seen_at` 은 1분보다 오래됐을 때만 고칩니다.
+
+### 메뉴 권한 (`403`)
+
+역할(`admin_role.role_scope`)이 `CMS` 면 CMS 메뉴에만, `CRM_ERP` 면 CRM/ERP 메뉴에만, `BOTH` 면 둘 다에 적용됩니다.
+같은 메뉴 키(예: `projects`)라도 워크스페이스가 다르면 다른 메뉴입니다. 한 사람이 역할을 여러 개 가지면 권한을 합칩니다(하나라도 허용이면 허용).
+
+| 요청 | 필요한 권한 |
+|---|---|
+| `GET` | `can_view` |
+| `POST` | `can_create` |
+| `PATCH` · `PUT` | `can_edit` |
+| `DELETE` | `can_delete` |
+
+`menu_key`(`admin_role_permission`) 값:
+
+| 워크스페이스 | 메뉴 키 | 해당 API |
+|---|---|---|
+| CMS | `products` `projects` `technology` `news` `settings` `media` `users` `roles` | 같은 이름의 `/admin/{자원}` |
+| CMS | `users` | `/admin/users/{id}/roles` · `/sessions` (조회 = view, 변경 = edit) |
+| CMS | `roles` | `/admin/roles/{id}/permissions` (조회 = view, 변경 = edit) |
+| CMS | `activity-logs` | `GET /admin/activity-logs` |
+| CMS | 콘텐츠 4종 또는 `media` 중 하나의 create·edit | `POST /admin/uploads` |
+| CRM/ERP | `dashboard` | `GET /crm-erp/summary` |
+| CRM/ERP | 화면 메뉴 id (`customers` `inquiries` `contracts` `projects` `bom` `purchases` `production-qc` `as-tickets` `settlements` `documents` `system`) | `GET /crm-erp/modules/{메뉴}` 와 아래 자원 |
+| 공통 | `*` | 역할 범위 안의 모든 메뉴(총괄 관리자용) |
+
+CRM/ERP 자원이 따르는 메뉴
+
+| 메뉴 | 자원 |
+|---|---|
+| `customers` | `customers` `contacts` |
+| `inquiries` | `inquiries` `inquiry-extras` `inquiry-attachments` `inquiry-histories` `meetings` |
+| `contracts` | `quotes` `quote-items` `contracts` `payment-terms` |
+| `projects` | `projects` `project-stages` `project-stage-histories`, `GET /projects/{id}/hub` |
+| `bom` | `boms` `bom-items` `inventory-items` `inventory-stocks` `stock-transactions` |
+| `purchases` | `purchase-orders` `purchase-order-items` `goods-receipts` `goods-receipt-items` |
+| `production-qc` | `production-records` `quality-inspections` `equipments` `deliveries` |
+| `settlements` | `settlements` |
+| `as-tickets` | `as-tickets` `as-ticket-histories` |
+| `documents` | `documents` |
+| `system` | `integrations` |
+
+- `can_export` 는 아직 내보내기 API 가 없어 쓰지 않습니다(`/auth/me` 에는 나옵니다).
+- 없는 자원 이름은 권한과 관계없이 `404` 입니다(로그인은 먼저 확인).
+- 컨트롤러 메서드에 `@RequirePermission` 이 없으면 `403` 입니다(새 API 에 권한을 빠뜨려도 열리지 않게).
+
+### 화면(Next.js)의 확인 순서
+
+1. `src/proxy.js`: 쿠키가 없으면 `/admin-login?next=원래주소` 로 보냅니다(쿠키가 진짜인지는 보지 않음).
+2. `/admin` 레이아웃 · `/crm-erp` 페이지: `/auth/me` 로 세션을 확인합니다. 없거나 만료되면 로그인 화면, 그 워크스페이스 역할이 없으면 권한 안내.
+   조회 권한이 없는 메뉴는 사이드바·대시보드에서 숨기고, CMS 메뉴 주소를 직접 열면 메뉴 폴더의 `layout.js`(`MenuGuard`)가 "권한 없음" 안내를 보여 줍니다.
+3. 서버 액션(저장·삭제·이미지 올리기·프로젝트 허브): 액션 안에서 메뉴 권한을 다시 확인합니다.
+4. Spring 서버: 요청마다 세션과 메뉴 권한을 확인합니다(최종 판단).
+
+CSRF: Spring API 는 쿠키가 아닌 `Authorization` 헤더만 받으므로 브라우저가 자동으로 인증 정보를 붙일 수 없습니다.
+Next.js 서버 액션은 `Origin` 과 `Host` 가 다르면 거절하고, 쿠키는 `SameSite=Lax` 입니다.
+
+### 계정
+
+- 첫 관리자: `server/db/seed_admin_initial.sql` → `levi@levisystem.com`, 역할 "최고 관리자"(`BOTH`, `*`).
+  임시 비밀번호가 파일에 적혀 있으므로 로그인한 뒤 바로 `/admin-password` 에서 바꿉니다. 여러 번 실행해도 비밀번호를 덮어쓰지 않습니다.
+- 개발용: `server/db/seed_auth_dev.sql` (로컬 DB 전용, 비밀번호가 파일에 있음). 운영 DB 에 넣지 마세요.
+
+## 3. 공통 규칙 (`/admin`, `/crm-erp`)
 
 아래 "자원" 표의 이름은 모두 같은 다섯 가지 요청을 지원합니다.
 
@@ -87,7 +245,7 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 
 값은 저장만 합니다. 합계 금액, 재고 수량, 상태 이력, 활동 기록은 **자동으로 계산되거나 쌓이지 않으므로** 필요한 자원에 따로 저장해야 합니다.
 
-## 3. 관리자 API (`/admin`)
+## 4. 관리자 API (`/admin`)
 
 | 자원 | 테이블 | 비고 |
 |---|---|---|
@@ -123,7 +281,7 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 [{ "menuKey": "products", "canView": true, "canCreate": true, "canEdit": true, "canDelete": false, "canExport": false }]
 ```
 
-## 4. CRM/ERP API (`/crm-erp`)
+## 5. CRM/ERP API (`/crm-erp`)
 
 ### 화면용 조회
 
@@ -208,7 +366,7 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 - `project-stages` 는 `id`(단계 코드 `01`~`16`)를 직접 보내 등록합니다.
 - `integrations` 의 `secret_ref` 는 주고받지 않습니다.
 
-## 5. 오류
+## 6. 오류
 
 ```json
 { "status": 404, "title": "Not Found", "detail": "데이터를 찾을 수 없습니다." }
@@ -217,10 +375,13 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 | 상태 | 경우 |
 |---|---|
 | `400` | 필수 값 없음, 허용되지 않는 값, 형식·길이 오류, 알 수 없는 필드나 조건 |
+| `401` | 로그인하지 않음, 세션 없음·만료·로그아웃, 계정이 `ACTIVE` 아님, 로그인 실패 |
+| `403` | 로그인했지만 그 메뉴·동작 권한이 없음 |
 | `404` | 없는 주소·자원·데이터 |
 | `409` | 이미 있는 값(중복), 없는 데이터를 연결, 다른 데이터가 쓰고 있어 삭제할 수 없음 |
+| `429` | 로그인 시도 횟수 초과 (`Retry-After` 헤더) |
 
-## 6. 화면 연결 현황
+## 7. 화면 연결 현황
 
 | 화면 | 상태 |
 |---|---|
@@ -229,7 +390,8 @@ GET /crm-erp/projects?customerId=9001&status=ACTIVE&size=20
 | `/admin/activity` | 조회 연결 |
 | `/crm-erp` 대시보드·메뉴 11개·프로젝트 허브 | 조회 연결 (등록·수정 화면 없음) |
 | `/request` 견적·상담 신청 | 연결 안 됨 |
-| `/admin-login` | 로그인 API 없음 |
+| `/admin-login` | 로그인·로그아웃 연결 (2단계 인증은 화면 시안) |
+| `/admin-password` | 비밀번호 변경 (`POST /auth/password`) |
 
 테이블 44개는 모두 API 가 있습니다. 더미데이터는 `server/db/seed_crm_erp_dummy.sql`, `seed_admin_dummy.sql` 순서로 넣습니다(개발용).
 

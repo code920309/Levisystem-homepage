@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@/lib/api";
 import { AdminSection } from "../_components/ContentManager";
 
 const ACTIONS = {
@@ -12,7 +12,11 @@ const ACTIONS = {
 export default async function ActivityPage() {
   const [logs, users] = await Promise.all([
     apiRequest("/admin/activity-logs?size=200"),
-    apiRequest("/admin/users?size=200"),
+    // 처리자 이름을 보여 주려고 읽습니다. 계정(users) 조회 권한이 없으면 이름 대신 ID 를 보여 줍니다.
+    apiRequest("/admin/users?size=200").catch(error => {
+      if (error instanceof ApiError && error.status === 403) return { items: [] };
+      throw error;
+    }),
   ]);
   const names = new Map(users.items.map(user => [user.id, user.displayName]));
   const rows = logs.items.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));

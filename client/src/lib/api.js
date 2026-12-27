@@ -1,6 +1,8 @@
 /* 백엔드(server, Spring Boot) API 호출. 서버 컴포넌트에서만 씁니다(src/data/*.js 가 부름).
    주소는 환경변수 API_BASE_URL 로 바꿉니다. 없으면 로컬 서버(http://localhost:8080). */
+import { redirect } from "next/navigation";
 import ContentBody from "@/components/ContentBody";
+import { currentAdminPath, getSessionToken, loginPath } from "@/lib/auth";
 
 const BASE_URL = (process.env.API_BASE_URL || "http://localhost:8080").replace(/\/+$/, "");
 
@@ -35,16 +37,30 @@ export function fetchUpload(name) {
   });
 }
 
-/** 관리자(/admin)·CRM/ERP(/crm-erp) 요청. 항상 최신 값을 읽습니다(캐시 안 함). body 는 객체(JSON) 또는 FormData(파일) */
+/** 관리자(/admin)·CRM/ERP(/crm-erp) 요청. 항상 최신 값을 읽습니다(캐시 안 함). body 는 객체(JSON) 또는 FormData(파일)
+
+    로그인 쿠키의 세션 토큰을 Authorization: Bearer 로 붙여 보냅니다. 토큰은 브라우저로 내려보내지 않습니다.
+    - 401(로그인 안 됨·만료): 로그인 화면으로 보냅니다(redirect 는 예외를 던지는 방식이라, 이 함수를 try/catch 로
+      감싼 곳은 unstable_rethrow 로 다시 던져야 합니다).
+    - 403(메뉴 권한 없음): ApiError(403) 를 던집니다. */
 export async function apiRequest(path, { method = "GET", body } = {}) {
   const isForm = body instanceof FormData;
+  const token = await getSessionToken();
+  const headers = {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(body === undefined || isForm ? {} : { "Content-Type": "application/json" }),
+  };
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     cache: "no-store",
-    headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined || isForm ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(isForm ? 30_000 : 10_000),
   });
+  if (res.status === 401) {
+    const fallback = path.startsWith("/crm-erp") ? "/crm-erp" : "/admin/dashboard";
+    redirect(loginPath((await currentAdminPath()) ?? fallback));
+  }
   if (!res.ok) {
     const problem = await res.json().catch(() => null);
     throw new ApiError(res.status, problem?.detail || `API 오류 ${res.status}`);

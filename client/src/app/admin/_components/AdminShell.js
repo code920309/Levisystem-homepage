@@ -10,28 +10,35 @@ import {
   Eye,
   FileText,
   LayoutDashboard,
+  LockKeyhole,
   LogOut,
   Menu,
   Package,
   PanelTop,
 } from "@/components/icons";
 import AdminWorkspaceSwitcher from "@/components/AdminWorkspaceSwitcher";
+import { logout } from "@/app/admin-login/actions";
 
+/* menu = 조회 권한을 확인할 메뉴 키(_lib/menus.js 의 CMS_MENU_KEYS 와 같음). 대시보드는 안내 화면이라 누구나 봅니다. */
 const navigation = [
   { label: "대시보드", href: "/admin/dashboard", Icon: LayoutDashboard },
-  { label: "주요제품", href: "/admin/products", Icon: Package },
-  { label: "적용사례", href: "/admin/projects", Icon: FileText },
-  { label: "최신기술", href: "/admin/technology", Icon: PanelTop },
-  { label: "뉴스·자료", href: "/admin/news", Icon: FileText },
-  { label: "활동 기록", href: "/admin/activity", Icon: Activity },
+  { label: "주요제품", href: "/admin/products", Icon: Package, menu: "products" },
+  { label: "적용사례", href: "/admin/projects", Icon: FileText, menu: "projects" },
+  { label: "최신기술", href: "/admin/technology", Icon: PanelTop, menu: "technology" },
+  { label: "뉴스·자료", href: "/admin/news", Icon: FileText, menu: "news" },
+  { label: "활동 기록", href: "/admin/activity", Icon: Activity, menu: "activity-logs" },
 ];
 
 const roles = ["최고관리자", "관리자", "사례 작성자", "문의 담당자"];
 
-export default function AdminShell({ children }) {
+/* 서버 레이아웃이 넘겨 주는 값
+   userName = 로그인한 관리자 이름, roleNames = 실제 역할 이름(쉼표로 구분),
+   allowedMenus = 조회 권한이 있는 메뉴 키. 없는 메뉴는 사이드바에서 숨깁니다(보안이 아니라 안내용. 막는 것은 서버). */
+export default function AdminShell({ children, userName, roleNames, allowedMenus = [] }) {
   const pathname = usePathname();
   const [mobile, setMobile] = useState(false);
   const [role, setRole] = useState(roles[0]);
+  const visibleNavigation = navigation.filter(item => !item.menu || allowedMenus.includes(item.menu));
   const selected = navigation.find(
     item => pathname === item.href || pathname.startsWith(`${item.href}/`)
   );
@@ -50,7 +57,7 @@ export default function AdminShell({ children }) {
           <AdminWorkspaceSwitcher activeWorkspace="admin" />
           <div className="side-label">WORKSPACE</div>
           <nav aria-label="관리자 메뉴">
-            {navigation.map(({ label, href, Icon }) => (
+            {visibleNavigation.map(({ label, href, Icon }) => (
               <Link
                 key={href}
                 href={href}
@@ -65,16 +72,23 @@ export default function AdminShell({ children }) {
           </nav>
           <div className="sidebar-bottom">
             <div className="user-mini">
-              <div className="avatar">K</div>
+              <div className="avatar">{userName?.slice(0, 1) || "K"}</div>
               <div>
-                <b>[담당자명]</b>
-                <small>{role}</small>
+                <b>{userName || "[담당자명]"}</b>
+                <small>{roleNames || role}</small>
               </div>
             </div>
-            <Link className="side-link" href="/admin-login">
-              <LogOut size={16} />
-              로그아웃
+            <Link className="side-link" href="/admin-password" onClick={() => setMobile(false)}>
+              <LockKeyhole size={16} />
+              비밀번호 변경
             </Link>
+            {/* 로그아웃은 서버 세션을 끝내야 하므로 링크가 아니라 서버 액션(POST)입니다. */}
+            <form action={logout} style={{ display: "contents" }}>
+              <button type="submit" className="side-link">
+                <LogOut size={16} />
+                로그아웃
+              </button>
+            </form>
           </div>
         </aside>
         <main className="admin-main">
