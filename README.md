@@ -188,3 +188,16 @@ SEO 응답 확인 경로:
 
 - `https://levisystem.com/robots.txt`
 - `https://levisystem.com/sitemap.xml`
+
+## 이미지 404/403 트러블슈팅
+
+홈페이지의 고정 이미지가 깨지거나 Next.js가 `/images/...` 요청에서 404 또는 403을 반환할 때는 다음 순서로 확인합니다.
+
+1. Supabase Storage 버킷이 공개로 설정되어 있는지 확인합니다.
+2. 이미지 객체가 버킷의 `site/images/` 폴더에 있는지 확인합니다.
+3. AWS Amplify의 다음 환경 변수가 설정되어 있는지 확인합니다.
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_BUCKET`
+4. Next.js 빌드가 배포된 뒤 캐시를 갱신하기 위해 Amplify에서 재배포합니다.
+
+Next.js의 [`next.config.mjs`](client/next.config.mjs)는 `/images/:path*` 요청을 공개 Supabase 이미지 버킷의 `site/images/:path*`로 프록시합니다. 이미지가 버킷에 있고 버킷이 공개 상태라면 배포본에 별도 `client/public/images` 복사본을 두지 않아도 됩니다.
