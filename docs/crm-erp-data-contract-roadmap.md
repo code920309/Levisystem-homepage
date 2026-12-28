@@ -162,7 +162,7 @@
 
 - 업무 이력과 첨부 업로드는 일반 테이블 CRUD와 성격이 달라 이번 구현에서 제외했다. 이력은 변경 감사 정책, 첨부는 파일 저장·자산 연결 흐름을 별도로 설계한다.
 - 역할 선택은 현재 화면 표시용이다. 실제 접근 제어와 인증은 별도 보안 작업으로 진행한다.
-- `V1__create_tables.sql` 상단의 “API/database is not connected yet” 주석은 현재 API 응답과 모순될 수 있으므로, 실행 DB와 배포 구조를 확인한 뒤 주석을 정리한다.
+- [V1__create_tables.sql](../server/src/main/resources/db/migration/V1__create_tables.sql)의 기존 초안 주석은 API 연결 상태를 반영하도록 정리했다.
 
 ## 7. 기준 파일
 

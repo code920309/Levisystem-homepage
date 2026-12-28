@@ -23,6 +23,8 @@
 - [프로젝트 개요](#프로젝트-개요)
 - [화면 미리보기](#화면-미리보기)
 - [서비스 기능](#서비스-기능)
+- [CRM/ERP 요구사항과 기능 범위](#crmerp-요구사항과-기능-범위)
+- [개발 과정과 설계 문서](#개발-과정과-설계-문서)
 - [아키텍처](#아키텍처)
 - [기술 스택](#기술-스택)
 - [주요 구현](#주요-구현)
@@ -58,6 +60,18 @@
 
 ![LEVI SYSTEM 견적·상담 문의 페이지](docs/images/contact-preview.png)
 
+### 관리자 CMS
+
+홈페이지의 주요제품과 공개 콘텐츠를 관리하는 관리자 화면입니다.
+
+![LEVI SYSTEM CMS 주요제품 관리](docs/images/cms-preview.png)
+
+### CRM/ERP 경영 대시보드
+
+수주 현황, 16단계 업무 흐름, 미입고·미수금·지연 정보를 프로젝트 중심으로 확인하는 운영 화면입니다.
+
+![LEVI SYSTEM CRM/ERP 경영 대시보드](docs/images/crm-erp-preview.png)
+
 ## 서비스 기능
 
 | 영역          | 주요 기능                                                                        |
@@ -68,6 +82,46 @@
 | 이미지 관리   | 관리자 업로드를 Supabase Storage에 저장하고, 참조되지 않는 이미지 정리           |
 | CRM/ERP       | 고객 문의부터 프로젝트·구매·제작·정산·A/S까지 이어지는 업무 데이터 관리 화면     |
 | 검색 노출     | 페이지별 메타데이터와 canonical, Open Graph, JSON-LD, `robots.txt`, 동적 sitemap |
+
+## CRM/ERP 요구사항과 기능 범위
+
+이 프로젝트의 CRM/ERP는 목업이 아니라 고객 문의와 수주 장비 제작 흐름을 위한 데이터 모델과 조회·등록·수정·삭제 인터페이스를 포함합니다.
+
+| 영역 | 구체적인 구현 범위 |
+| --- | --- |
+| 영업/CRM | 거래처와 담당자, 홈페이지·전화·메일 문의, 상담 미팅, 요구사항 사양, 견적 버전, 계약과 분할 수금 조건 |
+| 프로젝트/ENG | 수주 프로젝트, 16단계 진행 이력, 프로젝트별 BOM과 구성품, 프로젝트 허브 |
+| 구매/재고 | 구매·외주 발주, 발주 품목, 입고와 입고 품목, 재고 품목·수불 이력 |
+| 제작/품질 | 제작 기록, 품질 검사, 장비 시리얼, 고객 검수·납품 기록 |
+| 정산/CS | 프로젝트 정산, 세금계산서 번호, 거래 일자, A/S 접수와 처리 이력, 문서 및 연동 정보 |
+
+아직 후속 확장이 필요한 범위는 다음과 같습니다.
+
+- 입고 등록 시 재고 잔액을 자동 반영하는 재고 전표 엔진
+- 발주·입고·품질검사·수금의 다중 테이블 트랜잭션과 승인 워크플로
+- 전자세금계산서, 은행 입출금, CTI 등 외부 시스템 연동
+- 첨부 파일 업로드와 도면 변경 이력(Rev)
+- 운영 환경에서의 ERP API 활성화 및 배포 전 인증·권한 종합 검증
+
+상세 기준은 다음 문서로 분리했습니다.
+
+- [요구사항명세서](docs/requirements-specification.md)
+- [CRM/ERP 기능명세서](docs/functional-specification.md)
+- [핵심 ERD](docs/erd.md)
+- [주요 업무 규칙과 상태 흐름](docs/business-rules.md)
+- [현재 데이터 계약 및 구현 단계](docs/crm-erp-data-contract-roadmap.md)
+
+## 개발 과정과 설계 문서
+
+이 저장소에는 아래와 같이 개발 과정과 근거를 문서화했습니다.
+
+| 단계 | 산출물 |
+| --- | --- |
+| 현행 업무 및 표준 프로세스 분석 | [CRM/ERP 아키텍처 설계서](docs/crm-erp-architecture.md) |
+| 요구사항과 기능 범위 정의 | [요구사항명세서](docs/requirements-specification.md), [기능명세서](docs/functional-specification.md) |
+| 데이터 설계 | [핵심 ERD](docs/erd.md), [DB 마이그레이션](server/src/main/resources/db/migration/V1__create_tables.sql) |
+| API와 화면 계약 정리 | [API 명세](docs/API.md), [데이터 계약 정합성 기록](docs/crm-erp-data-contract-roadmap.md) |
+| 구현 및 품질 검증 | [작업 기록](docs/2026-12-27-work-summary.md), 서버 테스트와 클라이언트 lint/build |
 
 ## 아키텍처
 
