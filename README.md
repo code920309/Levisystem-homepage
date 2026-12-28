@@ -21,6 +21,7 @@
 ## 목차
 
 - [프로젝트 개요](#프로젝트-개요)
+- [화면 미리보기](#화면-미리보기)
 - [서비스 기능](#서비스-기능)
 - [아키텍처](#아키텍처)
 - [기술 스택](#기술-스택)
@@ -29,19 +30,33 @@
 - [로컬 실행](#로컬-실행)
 - [환경 변수](#환경-변수)
 - [검증](#검증)
-- [운영 및 보안](#운영-및-보안)
 
 ## 프로젝트 개요
 
 리바이시스템의 공개 홈페이지와 사내 운영 화면을 하나의 저장소에서 관리하는 웹 애플리케이션입니다. 공개 페이지는 제품 및 기술 정보를 제공하고, 서버 API는 콘텐츠와 업무 데이터를 PostgreSQL에 저장합니다. CMS에서 올린 이미지는 Supabase Storage에 저장합니다.
 
-| 항목        | 내용                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------ |
-| 홈페이지    | [https://levisystem-homepage.amplify.app/](https://levisystem-homepage.amplify.app/) |
-| 공개 콘텐츠 | 주요제품, 적용사례, 최신기술, 뉴스·자료, 회사소개, 견적·상담                         |
-| 관리자      | `/admin` — 콘텐츠 CMS                                                                |
-| 업무 화면   | `/crm-erp` — CRM/ERP 운영 화면                                                       |
-| 저장소      | Next.js 클라이언트 + Spring Boot API + PostgreSQL                                    |
+| 항목                | 내용                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| 임시 배포 주소      | [https://levisystem-homepage.amplify.app/](https://levisystem-homepage.amplify.app/) |
+| 운영 전환 예정 주소 | [https://levisystem.com](https://levisystem.com) — 사내 승인 후 전환                 |
+| 공개 콘텐츠         | 주요제품, 적용사례, 최신기술, 뉴스·자료, 회사소개, 견적·상담                         |
+| 관리자              | `/admin` — 콘텐츠 CMS                                                                |
+| 업무 화면           | `/crm-erp` — CRM/ERP 운영 화면                                                       |
+| 저장소              | Next.js 클라이언트 + Spring Boot API + PostgreSQL                                    |
+
+## 화면 미리보기
+
+### 메인 페이지
+
+플라즈마 표면처리 설비와 주요 기술 지표를 안내하는 메인 화면입니다.
+
+![LEVI SYSTEM 메인 페이지](docs/images/homepage-preview.png)
+
+### 견적·상담 문의
+
+사양과 공정 조건을 입력할 수 있는 견적·상담 문의 화면입니다.
+
+![LEVI SYSTEM 견적·상담 문의 페이지](docs/images/contact-preview.png)
 
 ## 서비스 기능
 
@@ -173,10 +188,3 @@ SEO 응답 확인 경로:
 
 - `https://levisystem.com/robots.txt`
 - `https://levisystem.com/sitemap.xml`
-
-## 운영 및 보안
-
-- `SUPABASE_SERVICE_ROLE_KEY`는 서버 전용 비밀 값입니다. 브라우저로 전달하거나 `NEXT_PUBLIC_` 접두사를 붙이지 마세요.
-- 공개 이미지 버킷은 홈페이지에서 이미지 URL로 제공되므로 공개 읽기 정책이 필요합니다. 업로드·삭제 권한은 서버 서비스 키로만 처리합니다.
-- 현재 `AuthController`, `AdminController`, `ERPController`는 `@Profile("!prod")`로 제한되어 있습니다. `prod` 프로필을 활성화하면 해당 API가 등록되지 않으며, 이를 우회하기 위해 운영 서버에서 개발 프로필을 사용하는 것도 권장하지 않습니다. 운영 CMS 사용 전 프로필·보안 구성을 먼저 정리해야 합니다.
-- 관리자 API, Storage, DB는 인증·권한·네트워크 정책을 함께 검토한 뒤 공개해야 합니다.
