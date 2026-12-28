@@ -6,7 +6,7 @@
 
 제품·적용사례·기술자료를 소개하고, CMS와 CRM/ERP 화면으로 콘텐츠와 업무 데이터를 관리합니다.
 
-[![Website](https://img.shields.io/badge/Website-levisystem.com-173F35?style=flat-square)](https://levisystem.com)
+[![Website](https://img.shields.io/badge/Website-levisystem.com-173F35?style=flat-square)](https://levisystem-homepage.amplify.app/)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
