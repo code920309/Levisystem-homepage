@@ -34,11 +34,6 @@ function PostListBody({ items, page, title, activeId, pageSize, emptyText, query
         {list.length === 0 && (
           <div className="lv-empty">
             <p>{emptyText}</p>
-            {onClear && (
-              <button type="button" className="lv-btn lv-btn--line lv-btn--sm" onClick={onClear}>
-                조건 해제
-              </button>
-            )}
           </div>
         )}
         {shown.map(p => {
