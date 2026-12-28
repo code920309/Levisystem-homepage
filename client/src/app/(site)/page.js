@@ -34,8 +34,8 @@ function HomeCardPhoto({ src, alt }) {
       alt={alt}
       width={1448}
       height={1086}
-      // DB 사진은 외부 주소(Supabase Storage 등)일 수 있어 최적화 없이 그대로 불러옵니다.
-      unoptimized={!src.startsWith("/")}
+      // 배포 환경의 Next 이미지 최적화가 상대경로 rewrite를 내부에서 다시 해석하지 못할 수 있어 원본을 직접 불러옵니다.
+      unoptimized
       sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, (max-width: 1320px) 33vw, 406px"
       style={{ height: "auto" }}
     />
@@ -50,6 +50,7 @@ function ContactAnglePhoto({ src, alt, width }) {
       alt={alt}
       width={width}
       height={704}
+      unoptimized
       sizes="(max-width: 520px) 100vw, (max-width: 1023px) 50vw, 280px"
     />
   );
