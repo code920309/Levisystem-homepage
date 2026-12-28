@@ -23,7 +23,7 @@ out/
 
 # Environment files
 .env*
-!server/.env.example
+server/.env.example
 
 # Logs
 npm-debug.log*
